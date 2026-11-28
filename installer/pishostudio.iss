@@ -77,17 +77,32 @@ begin
     GlyphLibraryPage.Values[0] := '';
 end;
 
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+  if (PageID = GlyphLibraryPage.ID) and WizardSilent then
+    Result := True;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  ExistingExternalLib: String;
+begin
+  if CurPageID = GlyphLibraryPage.ID then
+  begin
+    if RegQueryStringValue(HKCU, 'Software\PishoStudio', 'GlyphLibraryPath', ExistingExternalLib) and DirExists(ExistingExternalLib) then
+      GlyphLibraryPage.Values[0] := ExistingExternalLib
+    else
+      GlyphLibraryPage.Values[0] := ExpandConstant('{app}\_internal\glyph_library\input\Organizados');
+  end;
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   BundledDir: String;
 begin
   Result := True;
-  if CurPageID = wpSelectDir then
-  begin
-    if GlyphLibraryPage.Values[0] = '' then
-      GlyphLibraryPage.Values[0] := ExpandConstant('{app}\_internal\glyph_library\input\Organizados');
-  end
-  else if CurPageID = GlyphLibraryPage.ID then
+  if CurPageID = GlyphLibraryPage.ID then
   begin
     BundledDir := ExpandConstant('{app}\_internal\glyph_library\input\Organizados');
     if (GlyphLibraryPage.Values[0] = '') or SameText(GlyphLibraryPage.Values[0], BundledDir) then
