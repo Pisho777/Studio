@@ -1,0 +1,146 @@
+{
+  "a": {
+    "lowercase": [
+      {
+        "id": "a_0061_0",
+        "char": "a",
+        "unicode": "U+0061",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\a_0061_0.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 0,
+          "col": 0
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 296,
+        "height_px": 443
+      },
+      {
+        "id": "a_0061_1",
+        "char": "a",
+        "unicode": "U+0061",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\a_0061_1.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 0,
+          "col": 0
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 296,
+        "height_px": 443
+      }
+    ]
+  },
+  "b": {
+    "lowercase": [
+      {
+        "id": "b_0062_0",
+        "char": "b",
+        "unicode": "U+0062",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\b_0062_0.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 0,
+          "col": 1
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 330,
+        "height_px": 441
+      },
+      {
+        "id": "b_0062_1",
+        "char": "b",
+        "unicode": "U+0062",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\b_0062_1.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 0,
+          "col": 1
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 330,
+        "height_px": 441
+      }
+    ]
+  },
+  "n": {
+    "lowercase": [
+      {
+        "id": "n_006E_0",
+        "char": "n",
+        "unicode": "U+006E",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\n_006E_0.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 1,
+          "col": 0
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 330,
+        "height_px": 461
+      },
+      {
+        "id": "n_006E_1",
+        "char": "n",
+        "unicode": "U+006E",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\n_006E_1.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 1,
+          "col": 0
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 330,
+        "height_px": 461
+      }
+    ]
+  },
+  "o": {
+    "lowercase": [
+      {
+        "id": "o_006F_0",
+        "char": "o",
+        "unicode": "U+006F",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\o_006F_0.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 1,
+          "col": 1
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 330,
+        "height_px": 443
+      },
+      {
+        "id": "o_006F_1",
+        "char": "o",
+        "unicode": "U+006F",
+        "category": "lowercase",
+        "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\lowercase\\o_006F_1.png",
+        "source_file": "D:\\Github\\Fonts\\PishoStudio\\paper\\Paper 1.jpeg",
+        "position": {
+          "row": 1,
+          "col": 1
+        },
+        "baseline_y_px": 354,
+        "advance_width_px": 330,
+        "width_px": 330,
+        "height_px": 443
+      }
+    ]
+  }
+}

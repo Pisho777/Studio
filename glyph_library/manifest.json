@@ -1,0 +1,1021 @@
+{
+  "version": "1.0",
+  "description": "PISHO STUDIO — Biblioteca de Glifos Reais (Fase 3.6)",
+  "created": "2026-11-15",
+  "image_spec": {
+    "width_px": 100,
+    "height_px": 180,
+    "format": "PNG RGBA",
+    "baseline_y_px": 119,
+    "color_mode": "RGBA",
+    "background": "transparente"
+  },
+  "categories": [
+    "uppercase",
+    "lowercase",
+    "numbers",
+    "accented",
+    "punctuation",
+    "mathematical",
+    "ligatures",
+    "words"
+  ],
+  "folders": {
+    "input": "glyph_library/input/",
+    "imported": "glyph_library/imported/",
+    "rejected": "glyph_library/rejected/"
+  },
+  "naming_convention": "{char}_{unicode}_{variant}.png",
+  "naming_example": "A_0041_0.png",
+  "source_policy": "Apenas fotografias reais de caligrafia do usuário. Nenhum caractere sintético.",
+  "font_fallback": "Pisho_Merged.ttf (64 pt, deslocamento +22 px)",
+  "paper": "output/phase3_3_paper_variants/D_recycled_fibers.png",
+  "baselines": "output/phase3_5_2_baseline_calibration/baseline_positions.json",
+  "font_size_pt": 64,
+  "vertical_offset_px": 22,
+  "opacity_levels": [
+    0.98,
+    0.99,
+    1.0
+  ],
+  "entries": {
+    "A": {
+      "uppercase": [
+        {
+          "id": "A_0041_0",
+          "char": "A",
+          "unicode": "U+0041",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0041.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0041.png",
+          "sha256": "1d4b9d2a07ffb4a275691b634edf7895c03095fb67521e91bede0f3f615e63db",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 18,
+            "top": 40,
+            "right": 87,
+            "bottom": 125,
+            "width_px": 70,
+            "height_px": 86
+          },
+          "left_bearing_px": 18,
+          "right_bearing_px": 12,
+          "advance_width_px": 100,
+          "ascender_px": 40,
+          "descender_px": 55,
+          "ink_ratio": 0.1995,
+          "imported_at": "2026-11-15T13:21:36.622526",
+          "status": "validated"
+        },
+        {
+          "id": "A_0041_0",
+          "char": "A",
+          "unicode": "U+0041",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0041_1.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0041.png",
+          "sha256": "e3a8df72f46869234186f1dd7f2f30f3f317d277719e48b69d692e793b8d9ff9",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 18,
+            "top": 40,
+            "right": 87,
+            "bottom": 127,
+            "width_px": 70,
+            "height_px": 88
+          },
+          "left_bearing_px": 18,
+          "right_bearing_px": 12,
+          "advance_width_px": 100,
+          "ascender_px": 40,
+          "descender_px": 53,
+          "ink_ratio": 0.2204,
+          "imported_at": "2026-11-15T22:00:56.255553",
+          "status": "validated"
+        }
+      ]
+    },
+    "B": {
+      "uppercase": [
+        {
+          "id": "B_0042_0",
+          "char": "B",
+          "unicode": "U+0042",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0042.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0042.png",
+          "sha256": "d7b3a62456d62f2029dd11a1741e71cfe86b22908c889382116b7842fa979ae4",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 25,
+            "top": 24,
+            "right": 91,
+            "bottom": 126,
+            "width_px": 67,
+            "height_px": 103
+          },
+          "left_bearing_px": 25,
+          "right_bearing_px": 8,
+          "advance_width_px": 100,
+          "ascender_px": 24,
+          "descender_px": 54,
+          "ink_ratio": 0.2005,
+          "imported_at": "2026-11-15T13:21:36.624265",
+          "status": "validated"
+        },
+        {
+          "id": "B_0042_0",
+          "char": "B",
+          "unicode": "U+0042",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0042_1.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0042.png",
+          "sha256": "2ab466e17805d8409b818deeac189734fecb09527cb19dcc33c3e66157bbbb4f",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 22,
+            "top": 24,
+            "right": 91,
+            "bottom": 127,
+            "width_px": 70,
+            "height_px": 104
+          },
+          "left_bearing_px": 22,
+          "right_bearing_px": 8,
+          "advance_width_px": 100,
+          "ascender_px": 24,
+          "descender_px": 53,
+          "ink_ratio": 0.2391,
+          "imported_at": "2026-11-15T22:00:56.257043",
+          "status": "validated"
+        }
+      ]
+    },
+    "g": {
+      "lowercase": [
+        {
+          "id": "g_0067_0",
+          "char": "g",
+          "unicode": "U+0067",
+          "category": "lowercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\lowercase\\U+0067.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0067.png",
+          "sha256": "6f8362642d86faaf7754b18009937df096f4689276329081bb24a24c6c70c460",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 11,
+            "top": 66,
+            "right": 82,
+            "bottom": 169,
+            "width_px": 72,
+            "height_px": 104
+          },
+          "left_bearing_px": 11,
+          "right_bearing_px": 17,
+          "advance_width_px": 100,
+          "ascender_px": 66,
+          "descender_px": 11,
+          "ink_ratio": 0.2146,
+          "imported_at": "2026-11-15T13:21:36.653709",
+          "status": "validated"
+        }
+      ]
+    },
+    "C": {
+      "uppercase": [
+        {
+          "id": "C_0043_0",
+          "char": "C",
+          "unicode": "U+0043",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0043.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0043.png",
+          "sha256": "4b0f794b5c43c19545db8f1b8f3c2a9239e4ce94237222386e054ba91f6db14b",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 3,
+            "top": 40,
+            "right": 95,
+            "bottom": 131,
+            "width_px": 93,
+            "height_px": 92
+          },
+          "left_bearing_px": 3,
+          "right_bearing_px": 4,
+          "advance_width_px": 100,
+          "ascender_px": 40,
+          "descender_px": 49,
+          "ink_ratio": 0.1147,
+          "imported_at": "2026-11-15T13:21:36.631997",
+          "status": "validated"
+        },
+        {
+          "id": "C_0043_0",
+          "char": "C",
+          "unicode": "U+0043",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0043_1.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0043.png",
+          "sha256": "356920ef0f04352584c102d530d01001a9ee8fee517102858af6efb853a1d3c9",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 3,
+            "top": 40,
+            "right": 95,
+            "bottom": 131,
+            "width_px": 93,
+            "height_px": 92
+          },
+          "left_bearing_px": 3,
+          "right_bearing_px": 4,
+          "advance_width_px": 100,
+          "ascender_px": 40,
+          "descender_px": 49,
+          "ink_ratio": 0.1527,
+          "imported_at": "2026-11-15T22:00:56.258479",
+          "status": "validated"
+        }
+      ]
+    },
+    "D": {
+      "uppercase": [
+        {
+          "id": "D_0044_0",
+          "char": "D",
+          "unicode": "U+0044",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0044.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0044.png",
+          "sha256": "4031cd0351c10a7395d1eede6c7b4b7e235a45b9d51f8cd763245f5ad97319bc",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 24,
+            "top": 39,
+            "right": 87,
+            "bottom": 128,
+            "width_px": 64,
+            "height_px": 90
+          },
+          "left_bearing_px": 24,
+          "right_bearing_px": 12,
+          "advance_width_px": 100,
+          "ascender_px": 39,
+          "descender_px": 52,
+          "ink_ratio": 0.2322,
+          "imported_at": "2026-11-15T22:00:56.259819",
+          "status": "validated"
+        }
+      ]
+    },
+    "E": {
+      "uppercase": [
+        {
+          "id": "E_0045_0",
+          "char": "E",
+          "unicode": "U+0045",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0045.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0045.png",
+          "sha256": "6ec9e34d9aeb6999c0bdba9b26b782021852fbdfb4e67887695d44748f44c919",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 19,
+            "top": 50,
+            "right": 90,
+            "bottom": 136,
+            "width_px": 72,
+            "height_px": 87
+          },
+          "left_bearing_px": 19,
+          "right_bearing_px": 9,
+          "advance_width_px": 100,
+          "ascender_px": 50,
+          "descender_px": 44,
+          "ink_ratio": 0.2383,
+          "imported_at": "2026-11-15T22:00:56.260943",
+          "status": "validated"
+        }
+      ]
+    },
+    "F": {
+      "uppercase": [
+        {
+          "id": "F_0046_0",
+          "char": "F",
+          "unicode": "U+0046",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0046.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0046.png",
+          "sha256": "fd4a4ed255ede7215ac2c821f2819099eaa86f554a55bb1b7c26656670deb1cc",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 22,
+            "top": 40,
+            "right": 75,
+            "bottom": 140,
+            "width_px": 54,
+            "height_px": 101
+          },
+          "left_bearing_px": 22,
+          "right_bearing_px": 24,
+          "advance_width_px": 100,
+          "ascender_px": 40,
+          "descender_px": 40,
+          "ink_ratio": 0.1956,
+          "imported_at": "2026-11-15T22:00:56.262052",
+          "status": "validated"
+        }
+      ]
+    },
+    "G": {
+      "uppercase": [
+        {
+          "id": "G_0047_0",
+          "char": "G",
+          "unicode": "U+0047",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0047.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0047.png",
+          "sha256": "2ca680d2645ab6a6123d5928a206d3cac6cd0a953ea3a4a1c3703317360aa9fe",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 16,
+            "top": 42,
+            "right": 86,
+            "bottom": 127,
+            "width_px": 71,
+            "height_px": 86
+          },
+          "left_bearing_px": 16,
+          "right_bearing_px": 13,
+          "advance_width_px": 100,
+          "ascender_px": 42,
+          "descender_px": 53,
+          "ink_ratio": 0.2286,
+          "imported_at": "2026-11-15T22:00:56.263285",
+          "status": "validated"
+        }
+      ]
+    },
+    "H": {
+      "uppercase": [
+        {
+          "id": "H_0048_0",
+          "char": "H",
+          "unicode": "U+0048",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0048.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0048.png",
+          "sha256": "88419b20dff87122f0c82d78aaf641dbff04d7fa1e32d0c2c6a21f20827741b1",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 10,
+            "top": 35,
+            "right": 89,
+            "bottom": 136,
+            "width_px": 80,
+            "height_px": 102
+          },
+          "left_bearing_px": 10,
+          "right_bearing_px": 10,
+          "advance_width_px": 100,
+          "ascender_px": 35,
+          "descender_px": 44,
+          "ink_ratio": 0.2709,
+          "imported_at": "2026-11-15T22:00:56.264422",
+          "status": "validated"
+        }
+      ]
+    },
+    "I": {
+      "uppercase": [
+        {
+          "id": "I_0049_0",
+          "char": "I",
+          "unicode": "U+0049",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0049.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0049.png",
+          "sha256": "0dfa7f635bc9ca7739cb76abbef1e3ae6fd904ce12acd8a24e87fd8739c3af0c",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 11,
+            "top": 40,
+            "right": 88,
+            "bottom": 139,
+            "width_px": 78,
+            "height_px": 100
+          },
+          "left_bearing_px": 11,
+          "right_bearing_px": 11,
+          "advance_width_px": 100,
+          "ascender_px": 40,
+          "descender_px": 41,
+          "ink_ratio": 0.2128,
+          "imported_at": "2026-11-15T22:00:56.265509",
+          "status": "validated"
+        }
+      ]
+    },
+    "J": {
+      "uppercase": [
+        {
+          "id": "J_004A_0",
+          "char": "J",
+          "unicode": "U+004A",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+004A.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+004A.png",
+          "sha256": "86a9b956f7f54b0c5b544fdd891c6b2cef96ce54c0a6abdf4dc394bea6a17074",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 9,
+            "top": 35,
+            "right": 83,
+            "bottom": 142,
+            "width_px": 75,
+            "height_px": 108
+          },
+          "left_bearing_px": 9,
+          "right_bearing_px": 16,
+          "advance_width_px": 100,
+          "ascender_px": 35,
+          "descender_px": 38,
+          "ink_ratio": 0.1798,
+          "imported_at": "2026-11-15T22:00:56.266749",
+          "status": "validated"
+        }
+      ]
+    },
+    "K": {
+      "uppercase": [
+        {
+          "id": "K_004B_0",
+          "char": "K",
+          "unicode": "U+004B",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+004B.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+004B.png",
+          "sha256": "3bd69a4dca38290bda00317765c8ed2a6dd92621249ca2dd33e21f6d951e006a",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 13,
+            "top": 38,
+            "right": 85,
+            "bottom": 144,
+            "width_px": 73,
+            "height_px": 107
+          },
+          "left_bearing_px": 13,
+          "right_bearing_px": 14,
+          "advance_width_px": 100,
+          "ascender_px": 38,
+          "descender_px": 36,
+          "ink_ratio": 0.1978,
+          "imported_at": "2026-11-15T22:00:56.268032",
+          "status": "validated"
+        }
+      ]
+    },
+    "L": {
+      "uppercase": [
+        {
+          "id": "L_004C_0",
+          "char": "L",
+          "unicode": "U+004C",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+004C.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+004C.png",
+          "sha256": "175f24922ef90b993a28c8b0015f0ce29e32061252357752ed00056774d6fbbf",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 6,
+            "top": 37,
+            "right": 87,
+            "bottom": 135,
+            "width_px": 82,
+            "height_px": 99
+          },
+          "left_bearing_px": 6,
+          "right_bearing_px": 12,
+          "advance_width_px": 100,
+          "ascender_px": 37,
+          "descender_px": 45,
+          "ink_ratio": 0.1498,
+          "imported_at": "2026-11-15T22:00:56.269115",
+          "status": "validated"
+        }
+      ]
+    },
+    "M": {
+      "uppercase": [
+        {
+          "id": "M_004D_0",
+          "char": "M",
+          "unicode": "U+004D",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+004D.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+004D.png",
+          "sha256": "960b5f1df42b498da686905da3bf5921b4341607568669031abf578532016e13",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 0,
+            "top": 39,
+            "right": 94,
+            "bottom": 132,
+            "width_px": 95,
+            "height_px": 94
+          },
+          "left_bearing_px": 0,
+          "right_bearing_px": 5,
+          "advance_width_px": 100,
+          "ascender_px": 39,
+          "descender_px": 48,
+          "ink_ratio": 0.2684,
+          "imported_at": "2026-11-15T22:00:56.270356",
+          "status": "validated"
+        }
+      ]
+    },
+    "N": {
+      "uppercase": [
+        {
+          "id": "N_004E_0",
+          "char": "N",
+          "unicode": "U+004E",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+004E.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+004E.png",
+          "sha256": "7ddb360bdd9c9ef1eab9d58abcf171a64b5ae10757fedebb579d1f48e5c912aa",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 18,
+            "top": 42,
+            "right": 95,
+            "bottom": 138,
+            "width_px": 78,
+            "height_px": 97
+          },
+          "left_bearing_px": 18,
+          "right_bearing_px": 4,
+          "advance_width_px": 100,
+          "ascender_px": 42,
+          "descender_px": 42,
+          "ink_ratio": 0.2324,
+          "imported_at": "2026-11-15T22:00:56.271840",
+          "status": "validated"
+        }
+      ]
+    },
+    "O": {
+      "uppercase": [
+        {
+          "id": "O_004F_0",
+          "char": "O",
+          "unicode": "U+004F",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+004F.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+004F.png",
+          "sha256": "26598f39962d157ccb8c3014605626617b7ae10d36224b9a0f5daf647b9a98bd",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 15,
+            "top": 49,
+            "right": 87,
+            "bottom": 122,
+            "width_px": 73,
+            "height_px": 74
+          },
+          "left_bearing_px": 15,
+          "right_bearing_px": 12,
+          "advance_width_px": 100,
+          "ascender_px": 49,
+          "descender_px": 58,
+          "ink_ratio": 0.2176,
+          "imported_at": "2026-11-15T22:00:56.273068",
+          "status": "validated"
+        }
+      ]
+    },
+    "P": {
+      "uppercase": [
+        {
+          "id": "P_0050_0",
+          "char": "P",
+          "unicode": "U+0050",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0050.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0050.png",
+          "sha256": "efd9d11f694413185b5c87b270f2d3b29b0667592223716781c18b7d01fa2be7",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 18,
+            "top": 34,
+            "right": 88,
+            "bottom": 131,
+            "width_px": 71,
+            "height_px": 98
+          },
+          "left_bearing_px": 18,
+          "right_bearing_px": 11,
+          "advance_width_px": 100,
+          "ascender_px": 34,
+          "descender_px": 49,
+          "ink_ratio": 0.2073,
+          "imported_at": "2026-11-15T22:00:56.274236",
+          "status": "validated"
+        }
+      ]
+    },
+    "Q": {
+      "uppercase": [
+        {
+          "id": "Q_0051_0",
+          "char": "Q",
+          "unicode": "U+0051",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0051.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0051.png",
+          "sha256": "5a72696a1f1c4db756c645b22d6138cc7cde2fecaf2302c63f2b3cbb00b05321",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 7,
+            "top": 44,
+            "right": 95,
+            "bottom": 142,
+            "width_px": 89,
+            "height_px": 99
+          },
+          "left_bearing_px": 7,
+          "right_bearing_px": 4,
+          "advance_width_px": 100,
+          "ascender_px": 44,
+          "descender_px": 38,
+          "ink_ratio": 0.3314,
+          "imported_at": "2026-11-15T22:00:56.275586",
+          "status": "validated"
+        }
+      ]
+    },
+    "R": {
+      "uppercase": [
+        {
+          "id": "R_0052_0",
+          "char": "R",
+          "unicode": "U+0052",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0052.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0052.png",
+          "sha256": "f3f6b4fc6e3ccf4ea2ec10638c3fda83f3282393f173cb4f2507f8065c31dea9",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 16,
+            "top": 44,
+            "right": 87,
+            "bottom": 139,
+            "width_px": 72,
+            "height_px": 96
+          },
+          "left_bearing_px": 16,
+          "right_bearing_px": 12,
+          "advance_width_px": 100,
+          "ascender_px": 44,
+          "descender_px": 41,
+          "ink_ratio": 0.1993,
+          "imported_at": "2026-11-15T22:00:56.276757",
+          "status": "validated"
+        }
+      ]
+    },
+    "S": {
+      "uppercase": [
+        {
+          "id": "S_0053_0",
+          "char": "S",
+          "unicode": "U+0053",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0053.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0053.png",
+          "sha256": "3deb86753e2c621b423ad919bb5a97a0df7375233e42acc233a5ffe14726320c",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 21,
+            "top": 44,
+            "right": 75,
+            "bottom": 131,
+            "width_px": 55,
+            "height_px": 88
+          },
+          "left_bearing_px": 21,
+          "right_bearing_px": 24,
+          "advance_width_px": 100,
+          "ascender_px": 44,
+          "descender_px": 49,
+          "ink_ratio": 0.1522,
+          "imported_at": "2026-11-15T22:00:56.277825",
+          "status": "validated"
+        }
+      ]
+    },
+    "T": {
+      "uppercase": [
+        {
+          "id": "T_0054_0",
+          "char": "T",
+          "unicode": "U+0054",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0054.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0054.png",
+          "sha256": "ad2f15bdc04230c0e1c84e642ecd45563b70b00ec9a85144d0af6414608e071a",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 5,
+            "top": 45,
+            "right": 88,
+            "bottom": 143,
+            "width_px": 84,
+            "height_px": 99
+          },
+          "left_bearing_px": 5,
+          "right_bearing_px": 11,
+          "advance_width_px": 100,
+          "ascender_px": 45,
+          "descender_px": 37,
+          "ink_ratio": 0.1641,
+          "imported_at": "2026-11-15T22:00:56.278951",
+          "status": "validated"
+        }
+      ]
+    },
+    "U": {
+      "uppercase": [
+        {
+          "id": "U_0055_0",
+          "char": "U",
+          "unicode": "U+0055",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0055.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0055.png",
+          "sha256": "7c04c5d37e7b80c8f91026a21190882a030fcf7d5a9af6dc3883e848dd2a719f",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 18,
+            "top": 46,
+            "right": 82,
+            "bottom": 138,
+            "width_px": 65,
+            "height_px": 93
+          },
+          "left_bearing_px": 18,
+          "right_bearing_px": 17,
+          "advance_width_px": 100,
+          "ascender_px": 46,
+          "descender_px": 42,
+          "ink_ratio": 0.2118,
+          "imported_at": "2026-11-15T22:00:56.280133",
+          "status": "validated"
+        }
+      ]
+    },
+    "V": {
+      "uppercase": [
+        {
+          "id": "V_0056_0",
+          "char": "V",
+          "unicode": "U+0056",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0056.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0056.png",
+          "sha256": "6e292ba73a4426baba55354dd9fe2b76d2f52d9c200b46760f4822cab1affd4f",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 10,
+            "top": 41,
+            "right": 89,
+            "bottom": 139,
+            "width_px": 80,
+            "height_px": 99
+          },
+          "left_bearing_px": 10,
+          "right_bearing_px": 10,
+          "advance_width_px": 100,
+          "ascender_px": 41,
+          "descender_px": 41,
+          "ink_ratio": 0.1948,
+          "imported_at": "2026-11-15T22:00:56.281194",
+          "status": "validated"
+        }
+      ]
+    },
+    "W": {
+      "uppercase": [
+        {
+          "id": "W_0057_0",
+          "char": "W",
+          "unicode": "U+0057",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0057.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0057.png",
+          "sha256": "57478b8d2c844526b519570632815de97bc72af7726bc20cc41c9f5566f2a5e5",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 0,
+            "top": 37,
+            "right": 99,
+            "bottom": 131,
+            "width_px": 100,
+            "height_px": 95
+          },
+          "left_bearing_px": 0,
+          "right_bearing_px": 0,
+          "advance_width_px": 100,
+          "ascender_px": 37,
+          "descender_px": 49,
+          "ink_ratio": 0.2353,
+          "imported_at": "2026-11-15T22:00:56.282271",
+          "status": "validated"
+        }
+      ]
+    },
+    "X": {
+      "uppercase": [
+        {
+          "id": "X_0058_0",
+          "char": "X",
+          "unicode": "U+0058",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0058.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0058.png",
+          "sha256": "620c4f88b194fee6b8ac2c0cbd6bd8b2ba836ea229eabb495658092e35d97274",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 15,
+            "top": 49,
+            "right": 83,
+            "bottom": 132,
+            "width_px": 69,
+            "height_px": 84
+          },
+          "left_bearing_px": 15,
+          "right_bearing_px": 16,
+          "advance_width_px": 100,
+          "ascender_px": 49,
+          "descender_px": 48,
+          "ink_ratio": 0.1629,
+          "imported_at": "2026-11-15T22:00:56.283462",
+          "status": "validated"
+        }
+      ]
+    },
+    "Y": {
+      "uppercase": [
+        {
+          "id": "Y_0059_0",
+          "char": "Y",
+          "unicode": "U+0059",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+0059.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+0059.png",
+          "sha256": "3c7359d83b737301bcc5d8b4884fa51f4c0eb6d3debae3e8f72484cb2bf0f049",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 17,
+            "top": 44,
+            "right": 85,
+            "bottom": 134,
+            "width_px": 69,
+            "height_px": 91
+          },
+          "left_bearing_px": 17,
+          "right_bearing_px": 14,
+          "advance_width_px": 100,
+          "ascender_px": 44,
+          "descender_px": 46,
+          "ink_ratio": 0.1603,
+          "imported_at": "2026-11-15T22:00:56.284695",
+          "status": "validated"
+        }
+      ]
+    },
+    "Z": {
+      "uppercase": [
+        {
+          "id": "Z_005A_0",
+          "char": "Z",
+          "unicode": "U+005A",
+          "category": "uppercase",
+          "image_path": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\imported\\uppercase\\U+005A.png",
+          "source_file": "D:\\Github\\Fonts\\PishoStudio\\glyph_library\\input\\U+005A.png",
+          "sha256": "71cca7bf1be7e183c6adc99e1387958cf1fad60875976921c62ff4f2598efd06",
+          "variant": "0",
+          "width_px": 100,
+          "height_px": 180,
+          "baseline_y_px": 119,
+          "bounding_box": {
+            "left": 1,
+            "top": 47,
+            "right": 96,
+            "bottom": 129,
+            "width_px": 96,
+            "height_px": 83
+          },
+          "left_bearing_px": 1,
+          "right_bearing_px": 3,
+          "advance_width_px": 100,
+          "ascender_px": 47,
+          "descender_px": 51,
+          "ink_ratio": 0.2306,
+          "imported_at": "2026-11-15T22:00:56.286004",
+          "status": "validated"
+        }
+      ]
+    }
+  }
+}

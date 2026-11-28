@@ -1,0 +1,8 @@
+PySide6==6.12.0
+pillow==13.0.0
+numpy==2.5.5
+opencv-python==5.1.0.95
+fonttools==4.69.1
+fpdf2==2.9.0
+pyphen==0.18.1
+pytest==9.2.0

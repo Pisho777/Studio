@@ -1,0 +1,49 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# PyInstaller / Inno Setup Builds
+build/
+dist/
+*.spec.bak
+
+# Local Logs, Config, Temp, User Data
+logs/
+temp/
+config/
+*.log
+*.tmp
+*.pisho
+.env
+.env.*
+*.key
+*.pem
+
+# Legacy / Archived / Scratch
+archive/
+paper/
+source_samples/
+
+# Generated Outputs (ignore all except the two official required assets)
+output/*
+!output/phase3_3_paper_variants/
+output/phase3_3_paper_variants/*
+!output/phase3_3_paper_variants/D_recycled_fibers.png
+!output/phase3_5_2_baseline_calibration/
+output/phase3_5_2_baseline_calibration/*
+!output/phase3_5_2_baseline_calibration/baseline_positions.json
+
+# Glyph Library (version only official Organizados PNGs + manifest + index)
+glyph_library/*
+!glyph_library/manifest.json
+!glyph_library/index.json
+!glyph_library/input/
+glyph_library/input/*
+!glyph_library/input/Organizados/
+glyph_library/input/Organizados/*
+!glyph_library/input/Organizados/*.png
