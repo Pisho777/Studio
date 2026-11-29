@@ -8,20 +8,23 @@ variantes, métricas e caracteres ausentes no documento atual.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import subprocess
 from typing import Optional
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QSplitter,
     QTreeWidget,
@@ -31,19 +34,39 @@ from PySide6.QtWidgets import (
 )
 
 from engines.glyph_store import GlyphCategory, GlyphStore
+from engines.paths import set_registry_glyph_path
 
 
 class LibraryDialog(QDialog):
-    """Diálogo complementar para consultar a biblioteca real de caligrafia."""
+    """Diálogo complementar para consultar e selecionar a biblioteca real de caligrafia."""
+
+    library_changed = Signal()
 
     def __init__(self, glyph_store: GlyphStore, missing_in_doc: Optional[list[str]] = None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Biblioteca de Glifos Reais — Pisho Studio")
-        self.resize(860, 580)
+        self.resize(900, 600)
         self.glyph_store = glyph_store
         self.missing_in_doc = missing_in_doc or []
 
         layout = QVBoxLayout(self)
+
+        # Barra de caminho da biblioteca ativa + seleção
+        path_bar = QHBoxLayout()
+        self.path_lbl = QLabel("")
+        self.path_lbl.setWordWrap(True)
+        path_bar.addWidget(self.path_lbl, 1)
+
+        choose_btn = QPushButton("Selecionar Pasta...")
+        choose_btn.setToolTip("Selecionar pasta da biblioteca Unicode (ex: glyph_library/input/Organizados)")
+        choose_btn.clicked.connect(self._choose_folder)
+        path_bar.addWidget(choose_btn)
+
+        reset_btn = QPushButton("Restaurar Padrão")
+        reset_btn.setToolTip("Voltar para a biblioteca oficial padrão")
+        reset_btn.clicked.connect(self._reset_default_folder)
+        path_bar.addWidget(reset_btn)
+        layout.addLayout(path_bar)
 
         # Barra superior
         top = QHBoxLayout()
@@ -122,6 +145,7 @@ class LibraryDialog(QDialog):
         cat_filter = self.cat_combo.currentData()
         query = self.search_edit.text().strip().lower()
         rep = self.glyph_store.get_coverage_report()
+        self.path_lbl.setText(f"<b>Pasta ativa:</b> {self.glyph_store.organized_dir}")
         self.stats_lbl.setText(
             f"{rep['unique_chars']} caracteres únicos • {rep['total_valid_pngs']} PNGs válidos • "
             f"{rep['chars_with_variants']} com variantes"
@@ -166,6 +190,49 @@ class LibraryDialog(QDialog):
     def _reload_store(self) -> None:
         self.glyph_store.reload()
         self._populate_tree()
+        self.library_changed.emit()
+
+    def _choose_folder(self) -> None:
+        start_dir = str(self.glyph_store.organized_dir if self.glyph_store.organized_dir.exists() else Path.home())
+        selected = QFileDialog.getExistingDirectory(
+            self,
+            "Selecionar Pasta da Biblioteca de Glifos (Organizados ou glyph_library)",
+            start_dir,
+        )
+        if not selected:
+            return
+        chosen = Path(selected)
+        prev_org = self.glyph_store.organized_dir
+        prev_man = self.glyph_store.manifest_path
+        prev_idx = self.glyph_store.index_path
+        rep = self.glyph_store.set_library_path(chosen)
+        if int(rep.get("total_valid_pngs", 0)) == 0:
+            self.glyph_store.organized_dir = prev_org
+            self.glyph_store.manifest_path = prev_man
+            self.glyph_store.index_path = prev_idx
+            self.glyph_store.reload()
+            QMessageBox.warning(
+                self,
+                "Nenhum Glifo Encontrado",
+                f"A pasta selecionada não contém arquivos Unicode válidos (U+XXXX.png):\n{chosen}",
+            )
+            return
+        set_registry_glyph_path(self.glyph_store.organized_dir)
+        self._populate_tree()
+        self.library_changed.emit()
+        QMessageBox.information(
+            self,
+            "Biblioteca Atualizada",
+            f"Biblioteca carregada com sucesso!\n\n"
+            f"Pasta: {self.glyph_store.organized_dir}\n"
+            f"Caracteres únicos: {rep['unique_chars']} • PNGs válidos: {rep['total_valid_pngs']}",
+        )
+
+    def _reset_default_folder(self) -> None:
+        set_registry_glyph_path(None)
+        self.glyph_store.reset_to_default_library()
+        self._populate_tree()
+        self.library_changed.emit()
 
     def _open_folder(self) -> None:
         path = str(self.glyph_store.organized_dir)

@@ -175,6 +175,35 @@ class GlyphStore:
         self._load_manifest_hints()
         self._scan_organized_dir()
 
+    @staticmethod
+    def resolve_library_paths(chosen_path: Path) -> Tuple[Path, Path, Path]:
+        """Resolve (organized_dir, manifest_path, index_path) a partir de pasta raiz ou Organizados/."""
+        p = Path(chosen_path)
+        if p.name.lower() == "organizados" and p.parent.name.lower() == "input":
+            root = p.parent.parent
+            return p, root / "manifest.json", root / "index.json"
+        candidate = p / "input" / "Organizados"
+        if candidate.exists() and candidate.is_dir():
+            return candidate, p / "manifest.json", p / "index.json"
+        return p, p.parent / "manifest.json", p.parent / "index.json"
+
+    def set_library_path(self, chosen_path: Path) -> Dict[str, object]:
+        """Aponta o GlyphStore para uma nova pasta de glifos e recarrega."""
+        org_dir, man_path, idx_path = self.resolve_library_paths(chosen_path)
+        self.organized_dir = org_dir
+        self.manifest_path = man_path
+        self.index_path = idx_path
+        self.reload()
+        return self.get_coverage_report()
+
+    def reset_to_default_library(self) -> Dict[str, object]:
+        """Restaura os caminhos padrão resolvidos por engines.paths e recarrega."""
+        self.organized_dir = get_glyph_organized_dir()
+        self.manifest_path = get_glyph_manifest_path()
+        self.index_path = get_glyph_index_path()
+        self.reload()
+        return self.get_coverage_report()
+
     def _load_manifest_hints(self) -> None:
         """Lê categorias do manifest.json se existir, sem presumir sincronia perfeita."""
         if not self.manifest_path.exists():

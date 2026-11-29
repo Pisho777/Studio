@@ -110,8 +110,20 @@ def get_font_ttf_path() -> Path:
     ])
 
 
+def _is_valid_glyph_override(p: Path) -> bool:
+    """Confirma que o caminho possui glifos U+*.png diretamente ou em input/Organizados."""
+    if not p.exists() or not p.is_dir():
+        return False
+    org = p / "input" / "Organizados"
+    target = org if org.is_dir() else p
+    try:
+        return any(target.glob("U+*.png"))
+    except OSError:
+        return False
+
+
 def _get_registry_glyph_path() -> Optional[Path]:
-    """Lê caminho externo da biblioteca configurado pelo instalador no registro."""
+    """Lê caminho externo válido da biblioteca configurado no registro."""
     if not HAS_WINREG:
         return None
     try:
@@ -119,11 +131,26 @@ def _get_registry_glyph_path() -> Optional[Path]:
             value, _ = winreg.QueryValueEx(key, "GlyphLibraryPath")
             if value:
                 p = Path(value)
-                if p.exists():
+                if _is_valid_glyph_override(p):
                     return p
     except OSError:
         return None
     return None
+
+
+def set_registry_glyph_path(path: Optional[Path]) -> None:
+    """Grava ou remove o caminho externo da biblioteca no Registro do Windows (HKCU)."""
+    if not HAS_WINREG:
+        return
+    if path is None:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\PishoStudio", 0, winreg.KEY_SET_VALUE) as key:
+                winreg.DeleteValue(key, "GlyphLibraryPath")
+        except OSError:
+            pass
+        return
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\PishoStudio") as key:
+        winreg.SetValueEx(key, "GlyphLibraryPath", 0, winreg.REG_SZ, str(Path(path)))
 
 
 def _get_env_glyph_path() -> Optional[Path]:
@@ -131,7 +158,7 @@ def _get_env_glyph_path() -> Optional[Path]:
     env_val = os.environ.get("PISHO_GLYPH_LIBRARY_PATH")
     if env_val:
         p = Path(env_val)
-        if p.exists():
+        if _is_valid_glyph_override(p):
             return p
     return None
 

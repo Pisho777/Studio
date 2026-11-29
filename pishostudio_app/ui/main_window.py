@@ -692,7 +692,12 @@ class MainWindow(QMainWindow):
 
     def _open_library_dialog(self) -> None:
         dlg = LibraryDialog(self.glyph_store, list(self.current_plan.missing_chars), parent=self)
+        dlg.library_changed.connect(self._on_library_folder_changed)
         dlg.exec()
+
+    def _on_library_folder_changed(self) -> None:
+        self.library_watcher.update_watched_path()
+        self.render_service.clear_cache()
         self._replan_and_render_preview()
 
     def _open_settings_dialog(self) -> None:

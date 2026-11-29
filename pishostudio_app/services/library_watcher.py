@@ -33,6 +33,14 @@ class LibraryWatcherService(QObject):
             self._watcher.addPath(str(org_dir))
         self._watcher.directoryChanged.connect(self._on_dir_changed)
 
+    def update_watched_path(self) -> None:
+        existing = self._watcher.directories()
+        if existing:
+            self._watcher.removePaths(existing)
+        org_dir = self.glyph_store.organized_dir
+        if org_dir.exists():
+            self._watcher.addPath(str(org_dir))
+
     def _on_dir_changed(self, _path: str) -> None:
         self._debounce.start()
 
