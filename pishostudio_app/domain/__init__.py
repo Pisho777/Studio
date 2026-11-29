@@ -82,6 +82,14 @@ from .planner import (
     PlannedTableSegment,
     WRITING_AREA_WIDTH,
 )
+from .text_codec import (
+    COLUMNS_END_TOKEN,
+    COLUMN_BREAK_TOKEN,
+    PAGE_BREAK_TOKEN,
+    ParsedTextResult,
+    TABLE_END_TOKEN,
+    parse_text_to_blocks,
+)
 
 __all__ = [
     "BlockType",
@@ -150,4 +158,10 @@ __all__ = [
     "PlannedTableCell",
     "PlannedTableSegment",
     "WRITING_AREA_WIDTH",
+    "COLUMNS_END_TOKEN",
+    "COLUMN_BREAK_TOKEN",
+    "PAGE_BREAK_TOKEN",
+    "ParsedTextResult",
+    "TABLE_END_TOKEN",
+    "parse_text_to_blocks",
 ]

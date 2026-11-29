@@ -31,20 +31,16 @@ from PySide6.QtWidgets import (
 
 from pishostudio_app.domain import (
     BlockType,
-    ColumnSectionMeta,
+    COLUMNS_END_TOKEN,
+    COLUMN_BREAK_TOKEN,
     Document,
     LogicalPosition,
+    PAGE_BREAK_TOKEN,
     ParagraphBlock,
-    TableData,
+    TABLE_END_TOKEN,
     TextRun,
-    detect_table_from_text,
-    parse_mixed_line_to_inlines,
+    parse_text_to_blocks,
 )
-
-PAGE_BREAK_TOKEN = "=== QUEBRA DE PÁGINA ==="
-COLUMN_BREAK_TOKEN = "--- PRÓXIMA COLUNA ---"
-COLUMNS_END_TOKEN = "=== FIM COLUNAS ==="
-TABLE_END_TOKEN = "=== FIM TABELA ==="
 
 
 class _ContextPlainTextEdit(QPlainTextEdit):
@@ -192,120 +188,18 @@ class EditorPanel(QWidget):
             self._syncing_from_model = False
 
     def sync_to_document(self) -> None:
-        """Atualiza `Document.blocks` a partir do texto do editor preservando tabelas e colunas."""
+        """Atualiza `Document.blocks` usando o codec compartilhado (zero divergência com .txt/CLI)."""
         if self._document is None:
             return
-        raw_lines = self.text_edit.toPlainText().split("\n")
-        new_blocks: List[ParagraphBlock] = []
-        new_line_map: List[Tuple[int, int]] = []
-        new_first_line: Dict[int, int] = {}
-        ms = self._document.math
-
-        i = 0
-        n = len(raw_lines)
-        while i < n:
-            ln = raw_lines[i]
-            s = ln.strip()
-            b_idx = len(new_blocks)
-            new_first_line[b_idx] = i
-
-            if s == PAGE_BREAK_TOKEN:
-                new_blocks.append(ParagraphBlock(block_type=BlockType.PAGE_BREAK, inlines=[]))
-                new_line_map.append((b_idx, -1))
-                i += 1
-                continue
-
-            if s == COLUMN_BREAK_TOKEN:
-                new_blocks.append(ParagraphBlock(block_type=BlockType.COLUMN_BREAK, inlines=[]))
-                new_line_map.append((b_idx, -1))
-                i += 1
-                continue
-
-            if s == COLUMNS_END_TOKEN:
-                new_blocks.append(ParagraphBlock(block_type=BlockType.COLUMNS_END, inlines=[]))
-                new_line_map.append((b_idx, -1))
-                i += 1
-                continue
-
-            col_meta = ColumnSectionMeta.from_editor_token(s)
-            if col_meta is not None:
-                new_blocks.append(ParagraphBlock(block_type=BlockType.COLUMNS_START, inlines=[], column_meta=col_meta))
-                new_line_map.append((b_idx, -1))
-                i += 1
-                continue
-
-            if s.startswith("=== TABELA") and s.endswith("==="):
-                title = ""
-                if s.startswith("=== TABELA:") and len(s) > len("=== TABELA:") + 3:
-                    title = s[len("=== TABELA:") : -3].strip()
-                new_line_map.append((b_idx, -1))
-                i += 1
-                row_lines: List[str] = []
-                row_line_indices: List[int] = []
-                while i < n and raw_lines[i].strip() != TABLE_END_TOKEN:
-                    if raw_lines[i].strip():
-                        row_lines.append(raw_lines[i])
-                        row_line_indices.append(i)
-                    new_line_map.append((b_idx, max(0, len(row_lines) - 1)))
-                    i += 1
-                if i < n and raw_lines[i].strip() == TABLE_END_TOKEN:
-                    new_line_map.append((b_idx, -1))
-                    i += 1
-
-                # Converte linhas da tabela para TableData preservando matemática nas células
-                parsed_rows: List[List[List]] = []
-                delim = "\t" if any("\t" in r for r in row_lines) else ("|" if any("|" in r for r in row_lines) else "\t")
-                for r_ln in row_lines:
-                    raw_cells = [c.strip() for c in r_ln.strip().strip("|").split(delim)] if delim == "|" else [c.strip() for c in r_ln.split(delim)]
-                    parsed_cells = [
-                        parse_mixed_line_to_inlines(
-                            c_txt,
-                            fraction_enabled=ms.fraction_enabled and ms.auto_fraction,
-                            power_enabled=ms.power_enabled,
-                            root_enabled=ms.root_enabled,
-                        )
-                        for c_txt in raw_cells
-                    ]
-                    parsed_rows.append(parsed_cells)
-
-                max_c = max((len(r) for r in parsed_rows), default=0)
-                for r in parsed_rows:
-                    while len(r) < max_c:
-                        r.append([TextRun("")])
-
-                new_blocks.append(
-                    ParagraphBlock(
-                        block_type=BlockType.TABLE,
-                        inlines=[],
-                        table=TableData(title=title, rows=parsed_rows, has_header=True),
-                    )
-                )
-                continue
-
-            if not s:
-                new_blocks.append(ParagraphBlock(block_type=BlockType.BLANK_LINE, inlines=[]))
-                new_line_map.append((b_idx, -1))
-                i += 1
-                continue
-
-            inlines = parse_mixed_line_to_inlines(
-                ln,
-                fraction_enabled=ms.fraction_enabled and ms.auto_fraction,
-                power_enabled=ms.power_enabled,
-                root_enabled=ms.root_enabled,
-            )
-            new_blocks.append(ParagraphBlock(block_type=BlockType.PARAGRAPH, inlines=inlines))
-            new_line_map.append((b_idx, -1))
-            i += 1
-
-        if not new_blocks:
-            new_blocks.append(ParagraphBlock(block_type=BlockType.PARAGRAPH, inlines=[TextRun("")]))
-            new_line_map = [(0, -1)]
-            new_first_line = {0: 0}
-
-        self._document.blocks = new_blocks
-        self._line_map = new_line_map
-        self._block_first_line = new_first_line
+        parsed = parse_text_to_blocks(
+            self.text_edit.toPlainText(),
+            math_settings=self._document.math,
+            smart_latex=False,
+            auto_detect_tables=False,
+        )
+        self._document.blocks = parsed.blocks
+        self._line_map = parsed.line_map
+        self._block_first_line = parsed.block_first_line
 
     def _on_text_changed(self) -> None:
         if self._syncing_from_model or self._document is None:

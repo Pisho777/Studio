@@ -635,15 +635,26 @@ def create_empty_document(name: str = "Novo Documento") -> Document:
     )
 
 
-def create_document_from_text(text: str, name: str = "Novo Documento") -> Document:
-    """Cria um documento estruturado a partir de texto plano."""
-    lines = text.split("\n")
-    blocks: List[ParagraphBlock] = []
-    for line in lines:
-        if not line.strip():
-            blocks.append(ParagraphBlock(block_type=BlockType.BLANK_LINE, inlines=[]))
-        else:
-            blocks.append(ParagraphBlock(block_type=BlockType.PARAGRAPH, inlines=[TextRun(line)]))
-    if not blocks:
-        blocks.append(ParagraphBlock(block_type=BlockType.PARAGRAPH, inlines=[TextRun("")]))
-    return Document(name=name, blocks=blocks)
+def create_document_from_text(
+    text: str,
+    name: str = "Novo Documento",
+    paper_model: str = "agenda",
+    smart_latex: bool = True,
+    auto_detect_tables: bool = True,
+) -> Document:
+    """
+    Cria um documento estruturado completo a partir de texto plano/estruturado,
+    usando o mesmo parser de matemática, tabelas e colunas do editor.
+    """
+    from .text_codec import parse_text_to_blocks
+
+    doc = Document(name=name)
+    doc.render.paper_model = paper_model
+    parsed = parse_text_to_blocks(
+        text,
+        math_settings=doc.math,
+        smart_latex=smart_latex,
+        auto_detect_tables=auto_detect_tables,
+    )
+    doc.blocks = parsed.blocks
+    return doc

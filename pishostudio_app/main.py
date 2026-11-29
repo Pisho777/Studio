@@ -27,6 +27,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from engines.paths import ensure_user_dirs, get_logs_dir, is_frozen, validate_critical_paths
+from pishostudio_app.cli import has_cli_command, run_cli
 from pishostudio_app.services import configure_logging
 
 
@@ -105,8 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     log_path = configure_logging()
     logger = logging.getLogger("pishostudio")
 
-    if "--smoke-test" in args:
-        return run_smoke_test()
+    if has_cli_command(args):
+        return run_cli(args, smoke_test_fn=run_smoke_test)
 
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough

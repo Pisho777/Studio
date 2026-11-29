@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes do **Pisho Studio** são documentadas neste arquivo, seguindo [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-11-29
+
+### Adicionado
+- **Codec único `.txt` / Editor → AST (`text_codec.py`)**: abrir `.txt`/`.md` ou usar `create_document_from_text` passa pelo mesmo parser do editor (matemática, LaTeX básico, colunas modulares `=== COLUNAS ===` e tabelas explícitas ou implícitas em `\t`/`|`).
+- **CLI headless completa no `PishoStudio.exe` e `pishostudio_app.main`**:
+  - `--build <txt/glob> -o <pisho/dir> [--paper ...] [--pdf] [--png] [--json]`
+  - `--export-pdf <arquivo> -o <saida.pdf>` e `--export-png <arquivo> -o <saida> [--dpi 300]`
+  - `--validate <arquivo> [--strict] [--json]` com detecção exata de página para glifos ausentes (`missing_by_page`), colunas não fechadas e excesso de linhas em branco.
+  - `--list-glyphs [--json]` para consulta programática da biblioteca real.
+- **Documentação e validador para Hermes**: guia [docs/HERMES_GUIDE.md](docs/HERMES_GUIDE.md) e helper [scripts/hermes_validate.py](scripts/hermes_validate.py).
+- **Novo glifo manuscrito**: `U+0394.png` (`Δ`) incorporado à biblioteca oficial.
+
 ## [1.1.0] - 2026-11-29
 
 ### Adicionado
