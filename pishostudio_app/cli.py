@@ -58,20 +58,28 @@ class ValidationReport:
 
 
 def attach_parent_console_if_needed() -> None:
-    """Anexa ao console pai no Windows quando o EXE (`console=False`) roda via terminal."""
-    if os.name != "nt":
-        return
-    if sys.stdout is not None and sys.stderr is not None:
-        return
-    try:
-        kernel32 = ctypes.windll.kernel32
-        if kernel32.AttachConsole(-1):
-            if sys.stdout is None:
-                sys.stdout = open("CONOUT$", "w", encoding="utf-8", buffering=1)
-            if sys.stderr is None:
-                sys.stderr = open("CONOUT$", "w", encoding="utf-8", buffering=1)
-    except Exception:
-        pass
+    """Anexa ao console pai no Windows quando EXE (`console=False`) e garante stdio UTF-8 seguro."""
+    if os.name == "nt" and (sys.stdout is None or sys.stderr is None):
+        try:
+            kernel32 = ctypes.windll.kernel32
+            if kernel32.AttachConsole(-1):
+                if sys.stdout is None:
+                    sys.stdout = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
+                if sys.stderr is None:
+                    sys.stderr = open("CONOUT$", "w", encoding="utf-8", errors="replace", buffering=1)
+        except Exception:
+            pass
+
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+def _print_json(payload: Dict[str, Any]) -> None:
+    print(json.dumps(payload, indent=2, ensure_ascii=True))
 
 
 def expand_input_paths(patterns: List[str]) -> List[Path]:
@@ -328,7 +336,7 @@ def run_cli(
             "chars": [{"char": c, "unicode": f"U+{ord(c):04X}"} for c in chars],
         }
         if args.json:
-            print(json.dumps(payload, indent=2, ensure_ascii=False))
+            _print_json(payload)
         else:
             print(f"Biblioteca ativa: {gs.organized_dir} ({len(chars)} caracteres únicos)")
             print("".join(chars))
@@ -356,7 +364,7 @@ def run_cli(
                 exit_code = 1
 
         if args.json:
-            print(json.dumps({"results": reports}, indent=2, ensure_ascii=False))
+            _print_json({"results": reports})
         else:
             for r in reports:
                 status = "OK" if r.get("ok") else "ERRO"
@@ -422,7 +430,7 @@ def run_cli(
             results.append(item)
 
         if args.json:
-            print(json.dumps({"results": results}, indent=2, ensure_ascii=False))
+            _print_json({"results": results})
         else:
             for item in results:
                 if "validation" not in item:
@@ -472,7 +480,7 @@ def run_cli(
             if not res.success:
                 exit_code = 3
         if args.json:
-            print(json.dumps({"results": results}, indent=2, ensure_ascii=False))
+            _print_json({"results": results})
         else:
             for r in results:
                 print(f"PDF ({'OK' if r['success'] else 'ERRO'}): {r.get('files')} ({r.get('pages', 0)} páginas)")
@@ -496,7 +504,7 @@ def run_cli(
             if not r["success"]:
                 exit_code = 3
         if args.json:
-            print(json.dumps({"results": results}, indent=2, ensure_ascii=False))
+            _print_json({"results": results})
         else:
             for r in results:
                 print(f"PNG ({'OK' if r['success'] else 'ERRO'}): {len(r.get('files', []))} arquivo(s) -> {r.get('files', [])[:2]}")
