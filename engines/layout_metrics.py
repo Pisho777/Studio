@@ -228,6 +228,7 @@ class LayoutMetricsCalculator:
             total_w = idx_w + rad_sym_w + max(int(round(20 * scale)), rad_seq.width_px)
             ascent = max(
                 rad_sym_asc,
+                int(round(63 * scale)),
                 rad_seq.ascent_px + int(round(self.ROOT_OVERLINE_GAP_PX * scale)),
                 abs(int(round(self.ROOT_INDEX_V_OFFSET_PX * scale))) + idx_seq.ascent_px if idx_w > 0 else 0,
             )

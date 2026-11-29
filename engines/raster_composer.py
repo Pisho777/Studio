@@ -269,23 +269,72 @@ class RasterComposer:
                 idx_y = baseline_y + int(round(self.metrics.ROOT_INDEX_V_OFFSET_PX * scale))
                 render_sequence_fn(canvas, node.index, m_node.slot_a, cur_x, idx_y, idx_scale)
                 cur_x += m_node.slot_a.width_px
+
             rad_sym_w, _, _, _ = self.metrics.measure_char(
                 "√", scale, doc.writing.letter_spacing_px, doc.writing.word_spacing_px
             )
-            self._render_text_string(
-                canvas, "√", cur_x, baseline_y, scale, doc,
-                rng, prev_variants, char_counter, apply_jitter, stats
-            )
             rad_x = cur_x + rad_sym_w
             render_sequence_fn(canvas, node.radicand, m_node.slot_b, rad_x, baseline_y, scale)
-            # Barra superior (vinculum) ligando o topo da raiz ao fim do radicando
-            draw = ImageDraw.Draw(canvas)
-            bar_y = baseline_y - m_node.slot_b.ascent_px - int(round(self.metrics.ROOT_OVERLINE_GAP_PX * scale))
-            draw.line(
-                [(rad_x - max(2, int(round(6 * scale))), bar_y), (rad_x + m_node.slot_b.width_px, bar_y)],
-                fill=(*INK_COLOR, 255),
-                width=max(2, int(round(3 * scale))),
-            )
+
+            # Geometria real do glifo U+221A: ponta superior direita em (x=95, y=56.5) com baseline=119
+            # Regiões: topo [0:62], haste diagonal pura [62:76], gancho inferior [76:180]
+            natural_tip_above = 62.5 * scale
+            needed_above = float(m_node.slot_b.ascent_px + int(round(self.metrics.ROOT_OVERLINE_GAP_PX * scale)))
+            target_above = max(natural_tip_above, needed_above)
+            bar_y = int(round(baseline_y - target_above))
+
+            rad_img = self.glyph_store.get_image("√")
+            if rad_img is not None:
+                rad_w = max(1, int(round(rad_img.width * scale)))
+                if target_above <= natural_tip_above + 1.0:
+                    rad_h = max(1, int(round(rad_img.height * scale)))
+                    scaled_rad = rad_img.resize((rad_w, rad_h), Image.Resampling.LANCZOS)
+                    paste_y = int(round(baseline_y - SPEC_BASELINE_Y * scale))
+                else:
+                    # 3-slice vertical: preserva espessura do topo (0..62) e do gancho (76..180),
+                    # esticando apenas a haste diagonal pura (62..76)
+                    top_h = max(1, int(round(62 * scale)))
+                    bot_h = max(1, int(round((rad_img.height - 76) * scale)))
+                    extra_px = max(0, int(round(target_above - natural_tip_above)))
+                    mid_h = max(1, int(round(14 * scale)) + extra_px)
+
+                    top_crop = rad_img.crop((0, 0, rad_img.width, 62)).resize((rad_w, top_h), Image.Resampling.LANCZOS)
+                    mid_crop = rad_img.crop((0, 62, rad_img.width, 76)).resize((rad_w, mid_h), Image.Resampling.LANCZOS)
+                    bot_crop = rad_img.crop((0, 76, rad_img.width, rad_img.height)).resize((rad_w, bot_h), Image.Resampling.LANCZOS)
+
+                    scaled_rad = Image.new("RGBA", (rad_w, top_h + mid_h + bot_h), (0, 0, 0, 0))
+                    scaled_rad.paste(top_crop, (0, 0))
+                    scaled_rad.paste(mid_crop, (0, top_h))
+                    scaled_rad.paste(bot_crop, (0, top_h + mid_h))
+                    paste_y = int(round(bar_y - 56.5 * scale))
+
+                paste_x = int(round(cur_x))
+                canvas.alpha_composite(scaled_rad, dest=(max(0, paste_x), max(0, paste_y)))
+                stats.real_glyphs += 1
+            else:
+                self._render_text_string(
+                    canvas, "√", cur_x, baseline_y, scale, doc,
+                    rng, prev_variants, char_counter, False, stats
+                )
+
+            # Vínculo superior construído com o glifo real U+2500 conectado à ponta do √
+            vinculum_x0 = int(round(cur_x + 91.0 * scale))
+            vinculum_x1 = int(round(rad_x + m_node.slot_b.width_px + 4.0 * scale))
+            vinculum_w = max(2, vinculum_x1 - vinculum_x0)
+            div_img = self.glyph_store.get_image("\u2500")
+            if div_img is not None:
+                new_h = max(1, int(round(div_img.height * scale)))
+                scaled_div = div_img.resize((vinculum_w, new_h), Image.Resampling.LANCZOS)
+                stroke_center_y = int(round(118.0 * scale))
+                paste_bar_y = bar_y - stroke_center_y
+                canvas.alpha_composite(scaled_div, dest=(max(0, vinculum_x0), max(0, paste_bar_y)))
+            else:
+                draw = ImageDraw.Draw(canvas)
+                draw.line(
+                    [(vinculum_x0, bar_y), (vinculum_x1, bar_y)],
+                    fill=(*INK_COLOR, 255),
+                    width=max(2, int(round(3 * scale))),
+                )
 
     def _render_text_string(
         self,
