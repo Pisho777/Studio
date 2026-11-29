@@ -110,6 +110,17 @@ def get_font_ttf_path() -> Path:
     ])
 
 
+def get_table_strokes_dir() -> Path:
+    """Resolve o diretório de traços manuscritos para bordas de tabela."""
+    bundle = get_bundle_root()
+    project = get_project_root()
+    return _first_existing([
+        bundle / "_internal" / "assets" / "table_strokes",
+        bundle / "assets" / "table_strokes",
+        project / "assets" / "table_strokes",
+    ])
+
+
 def _is_valid_glyph_override(p: Path) -> bool:
     """Confirma que o caminho possui glifos U+*.png diretamente ou em input/Organizados."""
     if not p.exists() or not p.is_dir():

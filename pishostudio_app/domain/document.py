@@ -22,6 +22,10 @@ class BlockType(Enum):
     LIST_ITEM = "list_item"
     BLANK_LINE = "blank_line"
     PAGE_BREAK = "page_break"
+    TABLE = "table"
+    COLUMNS_START = "columns_start"
+    COLUMN_BREAK = "column_break"
+    COLUMNS_END = "columns_end"
 
 
 class MissingGlyphBehavior(Enum):
@@ -33,13 +37,15 @@ class MissingGlyphBehavior(Enum):
 
 @dataclass(frozen=True)
 class LogicalPosition:
-    """Posição lógica determinística do cursor no documento (suporta nós e sub-slots)."""
+    """Posição lógica determinística do cursor no documento (suporta nós, sub-slots e células)."""
     block_index: int = 0
     node_index: int = 0
     char_offset: int = 0
     sub_slot: Optional[str] = None  # Ex: "numerator", "denominator", "base", "exponent", "index", "radicand"
     sub_offset: int = 0
     sub_path: Tuple[Tuple[str, int], ...] = ()
+    cell_row: int = -1  # -1 fora de tabela; 0 = cabeçalho (quando has_header) ou 1ª linha
+    cell_col: int = -1
 
     @property
     def is_inside_math(self) -> bool:
@@ -281,30 +287,209 @@ def inline_from_dict(data: Dict[str, Any]) -> InlineNode:
     raise ValueError(f"Tipo de nó inline desconhecido: {kind!r}")
 
 
-@dataclass
-class ParagraphBlock:
-    """Um bloco/parágrafo lógico do documento."""
-    id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
-    block_type: BlockType = BlockType.PARAGRAPH
-    inlines: List[InlineNode] = field(default_factory=list)
+def _clamp_ratio(val: float) -> float:
+    return max(0.0, min(1.0, float(val)))
 
-    def plain_text(self) -> str:
-        """Retorna representação textual legível do bloco."""
-        return inlines_plain_text(self.inlines)
+
+PAGE_REGION_PRESETS: Dict[str, Tuple[str, float, float]] = {
+    "full": ("Largura Total", 0.0, 1.0),
+    "left_half": ("Metade Esquerda", 0.0, 0.48),
+    "right_half": ("Metade Direita", 0.52, 1.0),
+    "center": ("Centro da Folha", 0.18, 0.82),
+    "left_two_thirds": ("2/3 à Esquerda", 0.0, 0.65),
+    "right_third": ("1/3 à Direita", 0.68, 1.0),
+    "third_left": ("Terço Esquerdo", 0.0, 0.31),
+    "third_center": ("Terço Central", 0.34, 0.66),
+    "third_right": ("Terço Direito", 0.69, 1.0),
+}
+
+
+@dataclass
+class ColumnSectionMeta:
+    """Configuração modular de colunas e região horizontal da página."""
+    columns: int = 2
+    page_region: str = "full"
+    x_start_ratio: float = 0.0
+    x_end_ratio: float = 1.0
+    column_gap_px: int = 56
+    show_divider: bool = False
+    auto_balance: bool = True
+
+    def normalized_ratios(self) -> Tuple[float, float]:
+        if self.page_region in PAGE_REGION_PRESETS:
+            _, s, e = PAGE_REGION_PRESETS[self.page_region]
+            return s, e
+        s = _clamp_ratio(self.x_start_ratio)
+        e = _clamp_ratio(self.x_end_ratio)
+        if e - s < 0.15:
+            return 0.0, 1.0
+        return s, e
+
+    def to_editor_token(self) -> str:
+        parts = [f"cols={max(1, min(4, int(self.columns)))}"]
+        if self.page_region and self.page_region != "full":
+            parts.append(f"regiao={self.page_region}")
+        if self.page_region == "custom":
+            parts.append(f"faixa={self.x_start_ratio:.2f}-{self.x_end_ratio:.2f}")
+        if self.show_divider:
+            parts.append("divisoria=sim")
+        if not self.auto_balance:
+            parts.append("manual=sim")
+        return f"=== COLUNAS ({' | '.join(parts)}) ==="
+
+    @classmethod
+    def from_editor_token(cls, line: str) -> Optional["ColumnSectionMeta"]:
+        s = line.strip()
+        if not (s.startswith("=== COLUNAS") and s.endswith("===")):
+            return None
+        meta = cls()
+        inner = s[len("=== COLUNAS") : -3].strip()
+        if inner.startswith("(") and inner.endswith(")"):
+            inner = inner[1:-1]
+        for part in inner.split("|"):
+            kv = part.strip()
+            if "=" not in kv:
+                if kv.isdigit():
+                    meta.columns = max(1, min(4, int(kv)))
+                continue
+            k, v = [p.strip().lower() for p in kv.split("=", 1)]
+            if k in ("cols", "colunas") and v.isdigit():
+                meta.columns = max(1, min(4, int(v)))
+            elif k in ("regiao", "região", "region"):
+                meta.page_region = v
+            elif k == "faixa" and "-" in v:
+                a, b = v.split("-", 1)
+                try:
+                    meta.x_start_ratio = _clamp_ratio(float(a))
+                    meta.x_end_ratio = _clamp_ratio(float(b))
+                    meta.page_region = "custom"
+                except ValueError:
+                    pass
+            elif k in ("divisoria", "divisória", "divider"):
+                meta.show_divider = v in ("sim", "true", "1", "yes")
+            elif k == "manual":
+                meta.auto_balance = v not in ("sim", "true", "1", "yes")
+        return meta
 
     def to_dict(self) -> Dict[str, Any]:
         return {
+            "columns": int(self.columns),
+            "page_region": self.page_region,
+            "x_start_ratio": float(self.x_start_ratio),
+            "x_end_ratio": float(self.x_end_ratio),
+            "column_gap_px": int(self.column_gap_px),
+            "show_divider": bool(self.show_divider),
+            "auto_balance": bool(self.auto_balance),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ColumnSectionMeta":
+        return cls(
+            columns=max(1, min(4, int(data.get("columns", 2)))),
+            page_region=str(data.get("page_region", "full")),
+            x_start_ratio=float(data.get("x_start_ratio", 0.0)),
+            x_end_ratio=float(data.get("x_end_ratio", 1.0)),
+            column_gap_px=int(data.get("column_gap_px", 56)),
+            show_divider=bool(data.get("show_divider", False)),
+            auto_balance=bool(data.get("auto_balance", True)),
+        )
+
+
+@dataclass
+class TableData:
+    """Estrutura de tabela manuscrita com suporte a título e matemática em células."""
+    title: str = ""
+    rows: List[List[List[InlineNode]]] = field(default_factory=list)
+    has_header: bool = True
+    show_outer_border: bool = True
+    show_grid: bool = True
+
+    @property
+    def num_rows(self) -> int:
+        return len(self.rows)
+
+    @property
+    def num_cols(self) -> int:
+        return max((len(r) for r in self.rows), default=0)
+
+    def editor_lines(self) -> List[str]:
+        out = [f"=== TABELA: {self.title} ===" if self.title.strip() else "=== TABELA ==="]
+        for r in self.rows:
+            out.append("\t".join(inlines_plain_text(cell) for cell in r))
+        out.append("=== FIM TABELA ===")
+        return out
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "title": self.title,
+            "has_header": self.has_header,
+            "show_outer_border": self.show_outer_border,
+            "show_grid": self.show_grid,
+            "rows": [[[n.to_dict() for n in cell] for cell in row] for row in self.rows],
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TableData":
+        raw_rows = data.get("rows", [])
+        rows: List[List[List[InlineNode]]] = []
+        for row in raw_rows:
+            parsed_row: List[List[InlineNode]] = []
+            for cell in row:
+                parsed_row.append(_coerce_inline_list(cell))
+            rows.append(parsed_row)
+        return cls(
+            title=str(data.get("title", "")),
+            rows=rows,
+            has_header=bool(data.get("has_header", True)),
+            show_outer_border=bool(data.get("show_outer_border", True)),
+            show_grid=bool(data.get("show_grid", True)),
+        )
+
+
+@dataclass
+class ParagraphBlock:
+    """Um bloco/parágrafo lógico do documento (inclui tabela ou seção em colunas)."""
+    id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
+    block_type: BlockType = BlockType.PARAGRAPH
+    inlines: List[InlineNode] = field(default_factory=list)
+    table: Optional[TableData] = None
+    column_meta: Optional[ColumnSectionMeta] = None
+
+    def plain_text(self) -> str:
+        """Retorna representação textual legível do bloco."""
+        if self.block_type == BlockType.TABLE and self.table is not None:
+            return "\n".join(self.table.editor_lines())
+        if self.block_type == BlockType.COLUMNS_START:
+            meta = self.column_meta or ColumnSectionMeta()
+            return meta.to_editor_token()
+        if self.block_type == BlockType.COLUMN_BREAK:
+            return "--- PRÓXIMA COLUNA ---"
+        if self.block_type == BlockType.COLUMNS_END:
+            return "=== FIM COLUNAS ==="
+        return inlines_plain_text(self.inlines)
+
+    def to_dict(self) -> Dict[str, Any]:
+        data: Dict[str, Any] = {
             "id": self.id,
             "block_type": self.block_type.value,
             "inlines": [n.to_dict() for n in self.inlines],
         }
+        if self.table is not None:
+            data["table"] = self.table.to_dict()
+        if self.column_meta is not None:
+            data["column_meta"] = self.column_meta.to_dict()
+        return data
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> ParagraphBlock:
+        tbl_raw = data.get("table")
+        col_raw = data.get("column_meta")
         return cls(
             id=str(data.get("id", str(uuid.uuid4())[:8])),
             block_type=BlockType(data.get("block_type", "paragraph")),
             inlines=[inline_from_dict(n) for n in data.get("inlines", [])],
+            table=TableData.from_dict(tbl_raw) if isinstance(tbl_raw, dict) else None,
+            column_meta=ColumnSectionMeta.from_dict(col_raw) if isinstance(col_raw, dict) else None,
         )
 
 

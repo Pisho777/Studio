@@ -211,10 +211,20 @@ class PreviewRenderService(QObject):
             )
             for ln in page_plan.lines
         ]
+        tables_sig = [
+            (t.x_px, t.y_px, t.width_px, t.height_px, [(c.row_index, c.col_index, c.content_x_px, len(c.inlines)) for c in t.cells])
+            for t in getattr(page_plan, "tables", ())
+        ]
+        rules_sig = [
+            (r.x0_px, r.y0_px, r.x1_px, r.y1_px)
+            for r in getattr(page_plan, "rules", ())
+        ]
         payload = json.dumps(
             {
                 "page": page_number,
                 "lines": lines_sig,
+                "tables": tables_sig,
+                "rules": rules_sig,
                 "writing": doc.writing.to_dict(),
                 "render": doc.render.to_dict(),
                 "scale": round(render_scale, 3),

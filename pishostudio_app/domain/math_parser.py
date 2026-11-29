@@ -50,7 +50,7 @@ _ROOT_INDEX_MAP = {
 
 _COMPARE_OPS = {"=", "≠", "≤", "≥", "≈", "≡"}
 _ADD_OPS = {"+", "-", "−", "±"}
-_MUL_OPS = {"*", "×", "÷"}
+_MUL_OPS = {"*", "×", "÷", "·"}
 
 
 @dataclass(frozen=True)
@@ -146,10 +146,13 @@ def tokenize_math(source: str) -> List[Token]:
             while i < n and source[i].isalpha():
                 i += 1
             ident = source[start:i]
+            # Preserva notação linha/derivada como x', x'', f' quando não for sqrt
             if ident.lower() == "sqrt":
                 tokens.append(Token(TokenType.ROOT_SYM, "sqrt", start, i))
             else:
-                tokens.append(Token(TokenType.IDENT, ident, start, i))
+                while i < n and source[i] in ("'", "′"):
+                    i += 1
+                tokens.append(Token(TokenType.IDENT, source[start:i], start, i))
             continue
         if ch in _SUPERSCRIPT_MAP:
             start = i
@@ -386,28 +389,240 @@ def parse_expression_to_inlines(source: str) -> List[InlineNode]:
 
 import re
 
-_MIXED_MATH_SPAN_RE = re.compile(
-    r"""
-    (?:
-        \(\s*[^()\n]+\s*\)\s*/\s*\(\s*[^()\n]+\s*\)   # (a+b)/(c+d) ou (1/2)/(3/4)
-        |
-        \(\s*\d+\s*/\s*\d+\s*\)\s*/\s*\(\s*\d+\s*/\s*\d+\s*\)
-        |
-        [√∛∜]\s*(?:\([^()\n]+\)|\{[^}\n]+\}|\d+)      # √49, √(x^2 + 1/4)
-        |
-        sqrt\s*\([^()\n]+\)                           # sqrt(x+1)
-        |
-        (?<![A-Za-z0-9_/])\d+\s*/\s*\d+(?![/\d])      # 1/2, 125/256
-        |
-        (?:\([^()\n]+\)|[A-Za-z0-9]+)\^(?:\([^()\n]+\)|[A-Za-z0-9]+)  # x^2, a^(n+1), (a-b)^3
-        |
-        [A-Za-z0-9]+[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+                    # x², a³
-        |
-        [×÷±≠≤≥≈≡]                                    # operadores matemáticos isolados
-    )
-    """,
-    re.VERBOSE,
+_ITEM_LABEL_PREFIX_RE = re.compile(
+    r"^(\s*(?:[A-Za-z]{1,2}|\d+(?:\.\d+)*)\s*\)\s*)(.+)$"
 )
+_ATOM_TOKEN_RE = re.compile(
+    r"(?:\d+(?:\.\d+)?[A-Za-z']*|[A-Za-z][A-Za-z0-9']*)(?:\^(?:[+-]?[A-Za-z0-9]+))?"
+)
+_ALGEBRAIC_FRAC_RE = re.compile(
+    r"(?<![A-Za-z0-9_/])(\d*[A-Za-z]'*(?:\^[+-]?\d+)?|\d+)\s*/\s*(\d*[A-Za-z]'*|\d+)(?![A-Za-z0-9_/])"
+)
+_POWER_SIMPLE_RE = re.compile(
+    r"(?<![A-Za-z0-9_])([A-Za-z0-9']+)\^([+-]?[A-Za-z0-9]+)|([A-Za-z0-9']+[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)"
+)
+_ROOT_SIMPLE_RE = re.compile(r"[√∛∜]\s*[A-Za-z0-9Δ]+")
+
+
+def _find_matching_paren(text: str, open_idx: int) -> int:
+    """Retorna índice do ')' correspondente ao '(' em `open_idx`, ou -1."""
+    if open_idx < 0 or open_idx >= len(text) or text[open_idx] != "(":
+        return -1
+    depth = 0
+    for i in range(open_idx, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def _find_balanced_spans(text: str) -> List[Tuple[int, int]]:
+    """Localiza trechos matemáticos com suporte a parênteses aninhados e expoentes negativos."""
+    spans: List[Tuple[int, int]] = []
+    n = len(text)
+    i = 0
+
+    while i < n:
+        ch = text[i]
+
+        # 1. sqrt(...) ou √(...) / ∛(...) / ∜(...) com parênteses aninhados
+        if text[i : i + 4].lower() == "sqrt":
+            j = i + 4
+            while j < n and text[j].isspace():
+                j += 1
+            if j < n and text[j] == "(":
+                close_p = _find_matching_paren(text, j)
+                if close_p != -1:
+                    end = close_p + 1
+                    # Captura possível '^exp' ou '/(...)' colado
+                    k = end
+                    while k < n and text[k].isspace():
+                        k += 1
+                    if k < n and text[k] == "/":
+                        k2 = k + 1
+                        while k2 < n and text[k2].isspace():
+                            k2 += 1
+                        if k2 < n and text[k2] == "(":
+                            cp2 = _find_matching_paren(text, k2)
+                            if cp2 != -1:
+                                end = cp2 + 1
+                        else:
+                            m_at = _ATOM_TOKEN_RE.match(text, k2)
+                            if m_at:
+                                end = m_at.end()
+                    spans.append((i, end))
+                    i = end
+                    continue
+
+        if ch in _ROOT_INDEX_MAP:
+            j = i + 1
+            while j < n and text[j].isspace():
+                j += 1
+            if j < n and text[j] == "(":
+                close_p = _find_matching_paren(text, j)
+                if close_p != -1:
+                    end = close_p + 1
+                    spans.append((i, end))
+                    i = end
+                    continue
+            m_rad = _ROOT_SIMPLE_RE.match(text, i)
+            if m_rad:
+                spans.append((i, m_rad.end()))
+                i = m_rad.end()
+                continue
+
+        # 2. Grupo entre parênteses seguido de '/...' ou '^...'
+        if ch == "(":
+            close_p = _find_matching_paren(text, i)
+            if close_p != -1:
+                k = close_p + 1
+                while k < n and text[k].isspace():
+                    k += 1
+                if k < n and text[k] == "/":
+                    k2 = k + 1
+                    while k2 < n and text[k2].isspace():
+                        k2 += 1
+                    if k2 < n and text[k2] == "(":
+                        cp2 = _find_matching_paren(text, k2)
+                        if cp2 != -1:
+                            spans.append((i, cp2 + 1))
+                            i = cp2 + 1
+                            continue
+                    else:
+                        m_at = _ATOM_TOKEN_RE.match(text, k2)
+                        if m_at:
+                            spans.append((i, m_at.end()))
+                            i = m_at.end()
+                            continue
+                if k < n and text[k] == "^":
+                    k2 = k + 1
+                    while k2 < n and text[k2].isspace():
+                        k2 += 1
+                    if k2 < n and text[k2] == "(":
+                        cp2 = _find_matching_paren(text, k2)
+                        if cp2 != -1:
+                            end = cp2 + 1
+                            # Também suporta ((...)^n)/(...)
+                            k3 = end
+                            while k3 < n and text[k3].isspace():
+                                k3 += 1
+                            if k3 < n and text[k3] == "/":
+                                k4 = k3 + 1
+                                while k4 < n and text[k4].isspace():
+                                    k4 += 1
+                                if k4 < n and text[k4] == "(":
+                                    cp3 = _find_matching_paren(text, k4)
+                                    if cp3 != -1:
+                                        end = cp3 + 1
+                                else:
+                                    m_at = _ATOM_TOKEN_RE.match(text, k4)
+                                    if m_at:
+                                        end = m_at.end()
+                            spans.append((i, end))
+                            i = end
+                            continue
+                    m_exp = re.match(r"[+-]?[A-Za-z0-9]+", text[k2:])
+                    if m_exp:
+                        end = k2 + m_exp.end()
+                        spans.append((i, end))
+                        i = end
+                        continue
+
+        # 3. átomo / (...)
+        m_at = _ATOM_TOKEN_RE.match(text, i)
+        if m_at and m_at.start() == i:
+            k = m_at.end()
+            while k < n and text[k].isspace():
+                k += 1
+            if k < n and text[k] == "/":
+                k2 = k + 1
+                while k2 < n and text[k2].isspace():
+                    k2 += 1
+                if k2 < n and text[k2] == "(":
+                    cp2 = _find_matching_paren(text, k2)
+                    if cp2 != -1:
+                        spans.append((i, cp2 + 1))
+                        i = cp2 + 1
+                        continue
+
+        # 4. Frações simples numéricas ou algébricas (ex: 1/2, 6x/36, x/3, x^2/5)
+        m_frac = _ALGEBRAIC_FRAC_RE.match(text, i)
+        if m_frac and m_frac.start() == i:
+            num_txt, den_txt = m_frac.group(1), m_frac.group(2)
+            # Evita falso positivo tipo "km/h" ou "sim/não" exigindo número, '^' ou termo curto algébrico <=2 chars
+            has_math_hint = (
+                any(c.isdigit() or c in "^'" for c in num_txt + den_txt)
+                or (len(num_txt) == 1 and len(den_txt) == 1 and num_txt.isalpha() and den_txt.isalpha())
+            )
+            if has_math_hint:
+                spans.append((i, m_frac.end()))
+                i = m_frac.end()
+                continue
+
+        # 5. Potência simples x^2, 16^-3, x²
+        m_pow = _POWER_SIMPLE_RE.match(text, i)
+        if m_pow and m_pow.start() == i:
+            end = m_pow.end()
+            # Se seguido de '(...)' no expoente (ex: a^(n+1)), trata abaixo
+            spans.append((i, end))
+            i = end
+            continue
+
+        # 6. base^(...)
+        m_bpow = re.match(r"([A-Za-z0-9']+)\^\(", text[i:])
+        if m_bpow:
+            open_idx = i + m_bpow.end() - 1
+            close_p = _find_matching_paren(text, open_idx)
+            if close_p != -1:
+                spans.append((i, close_p + 1))
+                i = close_p + 1
+                continue
+
+        # 7. Operadores matemáticos isolados
+        if ch in "×÷±≠≤≥≈≡":
+            spans.append((i, i + 1))
+            i += 1
+            continue
+
+        i += 1
+
+    return spans
+
+
+def _filter_parsed_nodes(
+    parsed: List[InlineNode],
+    fallback_text: str,
+    fraction_enabled: bool,
+    power_enabled: bool,
+    root_enabled: bool,
+) -> List[InlineNode]:
+    filtered: List[InlineNode] = []
+    for pnode in parsed:
+        if isinstance(pnode, FractionNode) and not fraction_enabled:
+            filtered.append(TextRun(fallback_text))
+        elif isinstance(pnode, PowerNode) and not power_enabled:
+            filtered.append(TextRun(fallback_text))
+        elif isinstance(pnode, RootNode) and not root_enabled:
+            filtered.append(TextRun(fallback_text))
+        else:
+            filtered.append(pnode)
+    return filtered
+
+
+def _split_item_label_prefix(line_text: str) -> Tuple[str, str]:
+    """Separa prefixo de item tipo 'a)', 'e) ', '1.2) ' sem afetar '(a+b)/c'."""
+    stripped = line_text.lstrip()
+    if stripped.startswith("("):
+        return "", line_text
+    m = _ITEM_LABEL_PREFIX_RE.match(line_text)
+    if not m:
+        return "", line_text
+    prefix, rest = m.group(1), m.group(2)
+    # Se há '(' sem fechar antes do ')' é apenas identificador de item
+    return prefix, rest
 
 
 def parse_mixed_line_to_inlines(
@@ -423,49 +638,57 @@ def parse_mixed_line_to_inlines(
     if not line_text:
         return [TextRun("")]
 
-    # Tenta primeiro capturar frações aninhadas completas como "(1/2)/(3/4)" antes do regex genérico
-    # Verifica se a linha inteira parece uma expressão matemática pura contendo fração/potência/raiz
-    stripped = line_text.strip()
+    prefix, body = _split_item_label_prefix(line_text)
+    prefix_nodes: List[InlineNode] = [TextRun(prefix)] if prefix else []
+
+    # Verifica se o corpo inteiro é uma expressão matemática pura contendo fração/potência/raiz
+    stripped = body.strip()
     if any(sym in stripped for sym in ("/", "^", "√", "∛", "∜", "sqrt(", "²", "³")) and not any(
         ch in stripped for ch in (",", ";", "?", "!")
     ):
-        # Se toda a linha for válida como expressão matemática e não tiver palavras longas de prosa
         words = [w for w in re.findall(r"[A-Za-zÀ-ÿ]+", stripped) if w.lower() != "sqrt"]
         if all(len(w) <= 2 for w in words):
             try:
                 inlines = parse_expression_to_inlines(stripped)
                 if inlines:
-                    return inlines
+                    lead_ws = body[: len(body) - len(body.lstrip())]
+                    trail_ws = body[len(body.rstrip()) :]
+                    res: List[InlineNode] = []
+                    if prefix:
+                        res.append(TextRun(prefix))
+                    if lead_ws:
+                        res.append(TextRun(lead_ws))
+                    for pnode in inlines:
+                        if isinstance(pnode, FractionNode) and not fraction_enabled:
+                            return [TextRun(line_text)]
+                        if isinstance(pnode, PowerNode) and not power_enabled:
+                            return [TextRun(line_text)]
+                        if isinstance(pnode, RootNode) and not root_enabled:
+                            return [TextRun(line_text)]
+                    res.extend(inlines)
+                    if trail_ws:
+                        res.append(TextRun(trail_ws))
+                    return res
             except MathParseError:
                 pass
 
-    nodes: List[InlineNode] = []
+    nodes: List[InlineNode] = list(prefix_nodes)
     last = 0
-    for m in _MIXED_MATH_SPAN_RE.finditer(line_text):
-        start, end = m.span()
+    for start, end in _find_balanced_spans(body):
+        if start < last:
+            continue
         if start > last:
-            nodes.append(TextRun(line_text[last:start]))
-        seg = m.group(0).strip()
+            nodes.append(TextRun(body[last:start]))
+        seg = body[start:end].strip()
         try:
             parsed = parse_expression_to_inlines(seg)
-            # Respeita flags de configuração matemática
-            filtered: List[InlineNode] = []
-            for pnode in parsed:
-                if isinstance(pnode, FractionNode) and not fraction_enabled:
-                    filtered.append(TextRun(seg))
-                elif isinstance(pnode, PowerNode) and not power_enabled:
-                    filtered.append(TextRun(seg))
-                elif isinstance(pnode, RootNode) and not root_enabled:
-                    filtered.append(TextRun(seg))
-                else:
-                    filtered.append(pnode)
-            nodes.extend(filtered)
+            nodes.extend(_filter_parsed_nodes(parsed, body[start:end], fraction_enabled, power_enabled, root_enabled))
         except MathParseError:
-            nodes.append(TextRun(m.group(0)))
+            nodes.append(TextRun(body[start:end]))
         last = end
 
-    if last < len(line_text):
-        nodes.append(TextRun(line_text[last:]))
+    if last < len(body):
+        nodes.append(TextRun(body[last:]))
 
     return nodes or [TextRun(line_text)]
 

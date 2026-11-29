@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes do **Pisho Studio** são documentadas neste arquivo, seguindo [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-29
+
+### Adicionado
+- **Tabelas manuscritas com riscos reais em tinta**: geração de sprites autênticos de caneta (`assets/table_strokes/table_hline_v*.png`, `table_vline_v*.png`) e glifo `U+2502.png` (`│`), com suporte a título opcional, matemática em células (`1/4`, potências, raízes), alinhamento por pautas e quebra automática de página repetindo cabeçalho.
+- **Colunas modulares e partes da página**: seções `=== COLUNAS ===` ... `=== FIM COLUNAS ===` configuráveis de 1 a 4 colunas em qualquer região horizontal (`Largura Total`, `Metade Esquerda`, `Metade Direita`, `Centro`, terços ou faixa personalizada `%`), com distribuição automática ou quebra manual (`--- PRÓXIMA COLUNA ---`) e divisória manuscrita opcional.
+- **Preview Manuscrito interativo e digitável**: cursor visual (`caret`) na folha, seleção contínua por clique e arraste no manuscrito, digitação/edição direta com foco no preview e acompanhamento automático de rolagem nos dois painéis.
+- **Menu de contexto inteligente ("Converter", "Tabela", "Colunas")**: botão direito no editor ou no preview analisa o trecho selecionado (LaTeX `\frac`/`\sqrt`, português matemático, frações ambíguas), sugere equações com prévia manuscrita instantânea e formata seleções tabulares em tabela.
+
+### Corrigido
+- Parser matemático ampliado para suportar notação com apóstrofo (`x'`, `x''`), prefixos de item (`a)`, `e)`, `1.2)`), parênteses aninhados (`e)√((9 × 4 - 4)/2)`), expoentes negativos (`16^-3`) e frações algébricas (`x/3`, `6x/36`, `x^2/5`).
+- Ajuste automático de escala em expressões longas dentro de colunas estreitas para impedir invasão da coluna vizinha.
+
 ## [1.0.1] - 2026-11-29
 
 ### Adicionado

@@ -40,7 +40,14 @@ from engines.page_pipeline import PageRenderPipeline
 from engines.paper_naturalization import PaperNaturalizationEngine
 from engines.paths import get_bundle_root, get_project_root
 from engines.raster_composer import CompositionStats, RasterComposer
-from pishostudio_app.domain import Document, DocumentPlan, DocumentPlanner, LogicalPosition
+from pishostudio_app.domain import (
+    Document,
+    DocumentPlan,
+    DocumentPlanner,
+    LogicalPosition,
+    analyze_selection_for_conversion,
+    detect_table_from_text,
+)
 from pishostudio_app.services import (
     DOCUMENT_TEMPLATES,
     DocumentService,
@@ -51,7 +58,8 @@ from pishostudio_app.services import (
     UpdaterService,
     launch_controlled_installer,
 )
-from pishostudio_app.ui.editor_panel import EditorPanel
+from pishostudio_app.ui.editor_panel import COLUMN_BREAK_TOKEN, COLUMNS_END_TOKEN, EditorPanel
+from pishostudio_app.ui.format_dialogs import ColumnsRegionDialog, ConvertExpressionDialog
 from pishostudio_app.ui.library_dialog import LibraryDialog
 from pishostudio_app.ui.math_dialogs import MathInsertDialog
 from pishostudio_app.ui.preview_panel import PreviewPanel
@@ -279,6 +287,25 @@ class MainWindow(QMainWindow):
             m_ins.addAction(a)
 
         m_ins.addSeparator()
+        act_conv = QAction("Converter Seleção para Equação...", self)
+        act_conv.setShortcut(QKeySequence("Ctrl+Shift+C"))
+        act_conv.triggered.connect(self._open_convert_selection_dialog)
+        m_ins.addAction(act_conv)
+
+        act_tbl = QAction("Formatar Seleção como Tabela", self)
+        act_tbl.setShortcut(QKeySequence("Ctrl+Shift+T"))
+        act_tbl.triggered.connect(self._format_selection_as_table)
+        m_ins.addAction(act_tbl)
+
+        act_cols = QAction("Colocar em Colunas / Parte da Página...", self)
+        act_cols.triggered.connect(self._open_columns_region_dialog)
+        m_ins.addAction(act_cols)
+
+        act_cb = QAction("Quebra de Coluna", self)
+        act_cb.triggered.connect(lambda: self.editor_panel.insert_column_break())
+        m_ins.addAction(act_cb)
+
+        m_ins.addSeparator()
         act_pb = QAction("Quebra de Página Manual", self)
         act_pb.setShortcut(QKeySequence("Ctrl+Return"))
         act_pb.triggered.connect(lambda: self.editor_panel.insert_page_break())
@@ -433,8 +460,13 @@ class MainWindow(QMainWindow):
     def _connect_signals(self) -> None:
         self.editor_panel.document_edited.connect(self._on_editor_changed)
         self.editor_panel.cursor_moved.connect(self._on_editor_cursor_moved)
+        self.editor_panel.selection_changed_logical.connect(self._on_editor_selection_changed)
+        self.editor_panel.context_menu_requested.connect(self._on_editor_context_menu)
 
         self.preview_panel.preview_clicked.connect(self._on_preview_clicked)
+        self.preview_panel.preview_selection_changed.connect(self._on_preview_selection_changed)
+        self.preview_panel.preview_key_pressed.connect(self._on_preview_key_pressed)
+        self.preview_panel.preview_context_menu_requested.connect(self._on_preview_context_menu)
         self.preview_panel.math_double_clicked.connect(self._on_math_double_clicked)
         self.preview_panel.current_page_changed.connect(self._on_preview_page_changed)
         self.preview_panel.zoom_changed.connect(self._on_preview_zoom_changed)
@@ -580,10 +612,121 @@ class MainWindow(QMainWindow):
             self._preview_timer.start()
 
     def _on_editor_cursor_moved(self, block_index: int, _offset: int) -> None:
-        self.preview_panel.highlight_editor_block(block_index)
+        anchor, focus = self.editor_panel.current_logical_cursor_and_selection()
+        self.preview_panel.sync_cursor_and_selection(anchor, focus, auto_scroll=True)
+
+    def _on_editor_selection_changed(self, anchor: LogicalPosition, focus: LogicalPosition) -> None:
+        self.preview_panel.sync_cursor_and_selection(anchor, focus, auto_scroll=True)
 
     def _on_preview_clicked(self, pos: LogicalPosition) -> None:
-        self.editor_panel.focus_logical_position(pos)
+        self.editor_panel.focus_logical_position(pos, focus_widget=False)
+
+    def _on_preview_selection_changed(self, anchor: LogicalPosition, focus: LogicalPosition) -> None:
+        self.editor_panel.select_logical_range(anchor, focus)
+
+    def _on_preview_key_pressed(self, event) -> None:
+        self.editor_panel.handle_preview_key_event(event)
+
+    def _on_editor_context_menu(self, global_pos) -> None:
+        self._show_shared_context_menu(global_pos)
+
+    def _on_preview_context_menu(self, pos: LogicalPosition, global_pos) -> None:
+        cur = self.editor_panel.text_edit.textCursor()
+        if not cur.hasSelection():
+            self.editor_panel.focus_logical_position(pos, focus_widget=False)
+        self._show_shared_context_menu(global_pos)
+
+    def _show_shared_context_menu(self, global_pos) -> None:
+        selected_text, has_sel = self.editor_panel.get_selected_or_current_line_text()
+        menu = QMenu(self)
+
+        suggestions = analyze_selection_for_conversion(selected_text) if selected_text.strip() else []
+        if suggestions and suggestions[0].expression != selected_text.strip():
+            top = suggestions[0]
+            act_quick = QAction(f"Converter rápido → {top.expression}", self)
+            act_quick.triggered.connect(lambda _=False, expr=top.expression: self.editor_panel.replace_selection_or_current_line(expr))
+            menu.addAction(act_quick)
+
+        act_convert = QAction("Converter para Equação...", self)
+        act_convert.setEnabled(bool(selected_text.strip()))
+        act_convert.triggered.connect(self._open_convert_selection_dialog)
+        menu.addAction(act_convert)
+
+        tbl_cand = detect_table_from_text(selected_text) if has_sel else None
+        act_table = QAction("Formatar como Tabela Manuscrita", self)
+        act_table.setEnabled(tbl_cand is not None or (has_sel and "\n" in selected_text))
+        act_table.triggered.connect(self._format_selection_as_table)
+        menu.addAction(act_table)
+
+        act_cols = QAction("Colocar em Colunas / Parte da Página...", self)
+        act_cols.triggered.connect(self._open_columns_region_dialog)
+        menu.addAction(act_cols)
+
+        act_col_break = QAction("Inserir Quebra de Coluna", self)
+        act_col_break.triggered.connect(lambda: self.editor_panel.insert_column_break())
+        menu.addAction(act_col_break)
+
+        menu.addSeparator()
+        m_ins = menu.addMenu("Inserir Matemática")
+        for label, mode in (
+            ("Fração Vertical...", "fraction"),
+            ("Potência / Expoente...", "power"),
+            ("Raiz...", "root"),
+            ("Expressão Combinada...", "expression"),
+        ):
+            a = QAction(label, self)
+            a.triggered.connect(lambda _=False, m=mode: self._open_math_dialog(m))
+            m_ins.addAction(a)
+
+        menu.addSeparator()
+        for label, slot_name in (
+            ("Desfazer", "undo"),
+            ("Refazer", "redo"),
+            ("Recortar", "cut"),
+            ("Copiar", "copy"),
+            ("Colar", "paste"),
+            ("Selecionar Tudo", "selectAll"),
+        ):
+            a = QAction(label, self)
+            a.triggered.connect(lambda _=False, s=slot_name: getattr(self.editor_panel.text_edit, s)())
+            menu.addAction(a)
+
+        menu.exec(global_pos)
+
+    def _open_convert_selection_dialog(self) -> None:
+        selected_text, _ = self.editor_panel.get_selected_or_current_line_text()
+        if not selected_text.strip():
+            QMessageBox.information(self, "Converter", "Selecione uma expressão ou posicione o cursor em uma linha.")
+            return
+        dlg = ConvertExpressionDialog(selected_text, composer=self.composer, parent=self)
+        if dlg.exec() == ConvertExpressionDialog.DialogCode.Accepted:
+            self.editor_panel.replace_selection_or_current_line(dlg.result_expression())
+
+    def _format_selection_as_table(self) -> None:
+        selected_text = self.editor_panel.get_selected_text()
+        if not selected_text.strip():
+            QMessageBox.information(
+                self,
+                "Formatar como Tabela",
+                "Selecione as linhas da tabela (separadas por TAB, '|' ou ';') e tente novamente.",
+            )
+            return
+        cand = detect_table_from_text(selected_text)
+        if cand is None:
+            QMessageBox.warning(
+                self,
+                "Tabela não reconhecida",
+                "Não foi possível identificar colunas uniformes na seleção.\n"
+                "Use TAB, '|' ou ';' para separar as colunas em cada linha.",
+            )
+            return
+        self.editor_panel.format_selection_as_table(cand)
+
+    def _open_columns_region_dialog(self) -> None:
+        dlg = ColumnsRegionDialog(parent=self)
+        if dlg.exec() == ColumnsRegionDialog.DialogCode.Accepted:
+            meta = dlg.result_meta()
+            self.editor_panel.wrap_selection_with_lines(meta.to_editor_token(), COLUMNS_END_TOKEN)
 
     def _on_math_double_clicked(self, pos: LogicalPosition, expr: str) -> None:
         mode = "fraction" if "/" in expr else ("power" if "^" in expr else ("root" if "√" in expr else "expression"))
@@ -627,6 +770,10 @@ class MainWindow(QMainWindow):
         self.current_plan = self.planner.plan_document(self.document)
         self.preview_panel.set_plan(self.current_plan, self.planner)
         self._update_text_counts()
+
+        anchor, focus = self.editor_panel.current_logical_cursor_and_selection()
+        should_follow = self.editor_panel.text_edit.hasFocus() or self.preview_panel.has_preview_focus()
+        self.preview_panel.sync_cursor_and_selection(anchor, focus, auto_scroll=should_follow)
 
         cur_page = self.preview_panel.current_page()
         self.status_pages.setText(f"Página {cur_page} de {self.current_plan.total_pages}")

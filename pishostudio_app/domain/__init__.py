@@ -5,12 +5,14 @@ Núcleo de domínio 100% independente de PySide6 / Qt.
 
 from .document import (
     BlockType,
+    ColumnSectionMeta,
     Document,
     FractionNode,
     InlineNode,
     LogicalPosition,
     MathSettings,
     MissingGlyphBehavior,
+    PAGE_REGION_PRESETS,
     ParagraphBlock,
     PowerNode,
     RenderSettings,
@@ -18,6 +20,7 @@ from .document import (
     RunStyle,
     SelectionRange,
     SymbolNode,
+    TableData,
     TextRun,
     WritingSettings,
     create_document_from_text,
@@ -26,6 +29,12 @@ from .document import (
 from .hyphenator import (
     BrazilianHyphenator,
     HyphenSplitResult,
+)
+from .math_converter import (
+    ConversionSuggestion,
+    ParsedTableCandidate,
+    analyze_selection_for_conversion,
+    detect_table_from_text,
 )
 from .math_parser import (
     BinaryOpASTNode,
@@ -68,11 +77,21 @@ from .planner import (
     PlannedElement,
     PlannedLine,
     PlannedPage,
+    PlannedRule,
+    PlannedTableCell,
+    PlannedTableSegment,
     WRITING_AREA_WIDTH,
 )
 
 __all__ = [
     "BlockType",
+    "ColumnSectionMeta",
+    "PAGE_REGION_PRESETS",
+    "TableData",
+    "ConversionSuggestion",
+    "ParsedTableCandidate",
+    "analyze_selection_for_conversion",
+    "detect_table_from_text",
     "Document",
     "FractionNode",
     "InlineNode",
@@ -127,5 +146,8 @@ __all__ = [
     "PlannedElement",
     "PlannedLine",
     "PlannedPage",
+    "PlannedRule",
+    "PlannedTableCell",
+    "PlannedTableSegment",
     "WRITING_AREA_WIDTH",
 ]

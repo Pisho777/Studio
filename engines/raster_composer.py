@@ -35,6 +35,7 @@ from engines.paths import (
     PAGE_W_PX,
     SPEC_BASELINE_Y,
     get_font_ttf_path,
+    get_table_strokes_dir,
 )
 from pishostudio_app.domain.document import (
     Document,
@@ -45,7 +46,13 @@ from pishostudio_app.domain.document import (
     SymbolNode,
     TextRun,
 )
-from pishostudio_app.domain.planner import DocumentPlan, PlannedLine, PlannedPage
+from pishostudio_app.domain.planner import (
+    DocumentPlan,
+    PlannedLine,
+    PlannedPage,
+    PlannedRule,
+    PlannedTableSegment,
+)
 
 
 @dataclass
@@ -68,12 +75,33 @@ class RasterComposer:
         self,
         glyph_store: Optional[GlyphStore] = None,
         font_ttf_path: Optional[Path] = None,
+        table_strokes_dir: Optional[Path] = None,
     ):
         self.glyph_store = glyph_store or GlyphStore()
         self.metrics = LayoutMetricsCalculator(self.glyph_store)
         self.fraction_renderer = FractionRenderer(self.glyph_store, self.metrics)
         self.font_ttf_path = Path(font_ttf_path) if font_ttf_path else get_font_ttf_path()
+        self.table_strokes_dir = Path(table_strokes_dir) if table_strokes_dir else get_table_strokes_dir()
         self._ttf_cache: Dict[int, ImageFont.FreeTypeFont] = {}
+        self._table_h_strokes: List[Image.Image] = []
+        self._table_v_strokes: List[Image.Image] = []
+        self._load_table_strokes()
+
+    def _load_table_strokes(self) -> None:
+        if not self.table_strokes_dir.exists():
+            return
+        for p in sorted(self.table_strokes_dir.glob("table_hline_v*.png")):
+            try:
+                with Image.open(p) as im:
+                    self._table_h_strokes.append(im.convert("RGBA"))
+            except Exception:
+                continue
+        for p in sorted(self.table_strokes_dir.glob("table_vline_v*.png")):
+            try:
+                with Image.open(p) as im:
+                    self._table_v_strokes.append(im.convert("RGBA"))
+            except Exception:
+                continue
 
     def _get_ttf_font(self, size_px: int) -> Optional[ImageFont.FreeTypeFont]:
         size_px = max(8, int(size_px))
@@ -116,7 +144,191 @@ class RasterComposer:
                 stats=stats,
             )
 
+        for tbl_seg in getattr(page_plan, "tables", ()):
+            self._compose_table_segment(
+                canvas=canvas,
+                doc=doc,
+                seg=tbl_seg,
+                page_number=page_number,
+                seed=seed,
+                apply_jitter=apply_jitter,
+                render_scale=render_scale,
+                stats=stats,
+            )
+
+        for rule_idx, rule in enumerate(getattr(page_plan, "rules", ())):
+            self._compose_handwritten_rule(
+                canvas=canvas,
+                doc=doc,
+                x0=int(round(rule.x0_px * render_scale)),
+                y0=int(round(rule.y0_px * render_scale)),
+                x1=int(round(rule.x1_px * render_scale)),
+                y1=int(round(rule.y1_px * render_scale)),
+                render_scale=render_scale,
+                variant_seed=seed + page_number * 31 + rule.seed_offset + rule_idx * 7,
+            )
+
         return canvas, stats
+
+    def _compose_handwritten_rule(
+        self,
+        canvas: Image.Image,
+        doc: Document,
+        x0: int,
+        y0: int,
+        x1: int,
+        y1: int,
+        render_scale: float,
+        variant_seed: int,
+    ) -> None:
+        """Desenha um traço horizontal ou vertical usando imagens reais de risco de caneta."""
+        model = get_paper_model(doc.render.paper_model)
+        eff_scale = doc.writing.global_scale * model.writing_scale_multiplier * render_scale
+        horizontal = abs(x1 - x0) >= abs(y1 - y0)
+
+        if horizontal:
+            lx0, lx1 = min(x0, x1), max(x0, x1)
+            span = max(4, lx1 - lx0)
+            if self._table_h_strokes:
+                strip = self._table_h_strokes[variant_seed % len(self._table_h_strokes)]
+                src_len = max(12, min(strip.width, int(round(span / max(0.25, render_scale)))))
+                max_off = max(0, strip.width - src_len)
+                off = ((variant_seed * 97) % (max_off + 1)) if max_off > 0 else 0
+                crop = strip.crop((off, 0, off + src_len, strip.height))
+                target_h = max(6, int(round(strip.height * eff_scale)))
+                scaled = crop.resize((span, target_h), Image.Resampling.LANCZOS)
+                paste_y = int(round((y0 + y1) / 2.0 - target_h / 2.0))
+                if lx0 < canvas.width and paste_y < canvas.height and lx0 + span > 0 and paste_y + target_h > 0:
+                    canvas.alpha_composite(scaled, dest=(max(0, lx0), max(0, paste_y)))
+                return
+            glyph = self.glyph_store.get_image("\u2500")
+            if glyph is not None:
+                target_h = max(6, int(round(glyph.height * eff_scale)))
+                scaled = glyph.resize((span, target_h), Image.Resampling.LANCZOS)
+                paste_y = int(round((y0 + y1) / 2.0 - 118.0 * eff_scale))
+                canvas.alpha_composite(scaled, dest=(max(0, lx0), max(0, paste_y)))
+                return
+        else:
+            ly0, ly1 = min(y0, y1), max(y0, y1)
+            span = max(4, ly1 - ly0)
+            if self._table_v_strokes:
+                strip = self._table_v_strokes[variant_seed % len(self._table_v_strokes)]
+                src_len = max(12, min(strip.height, int(round(span / max(0.25, render_scale)))))
+                max_off = max(0, strip.height - src_len)
+                off = ((variant_seed * 113) % (max_off + 1)) if max_off > 0 else 0
+                crop = strip.crop((0, off, strip.width, off + src_len))
+                target_w = max(6, int(round(strip.width * eff_scale)))
+                scaled = crop.resize((target_w, span), Image.Resampling.LANCZOS)
+                paste_x = int(round((x0 + x1) / 2.0 - target_w / 2.0))
+                if paste_x < canvas.width and ly0 < canvas.height and paste_x + target_w > 0 and ly0 + span > 0:
+                    canvas.alpha_composite(scaled, dest=(max(0, paste_x), max(0, ly0)))
+                return
+            glyph = self.glyph_store.get_image("\u2502") or self.glyph_store.get_image("|")
+            if glyph is not None:
+                target_w = max(6, int(round(glyph.width * eff_scale)))
+                scaled = glyph.resize((target_w, span), Image.Resampling.LANCZOS)
+                paste_x = int(round((x0 + x1) / 2.0 - target_w / 2.0))
+                canvas.alpha_composite(scaled, dest=(max(0, paste_x), max(0, ly0)))
+                return
+
+        draw = ImageDraw.Draw(canvas)
+        draw.line([(x0, y0), (x1, y1)], fill=(*INK_COLOR, 255), width=max(2, int(round(4 * eff_scale))))
+
+    def _compose_table_segment(
+        self,
+        canvas: Image.Image,
+        doc: Document,
+        seg: PlannedTableSegment,
+        page_number: int,
+        seed: int,
+        apply_jitter: bool,
+        render_scale: float,
+        stats: CompositionStats,
+    ) -> None:
+        """Compõe células e grade manuscrita de tinta de um segmento de tabela."""
+        model = get_paper_model(doc.render.paper_model)
+        scale = doc.writing.global_scale * model.writing_scale_multiplier * render_scale
+        scaled_pauta_d = max(10, int(round(model.default_pauta_distance_px * render_scale)))
+        tbl_rng = random.Random((seed * 48611) ^ (page_number * 991) ^ (seg.block_index * 193))
+        prev_variants: Dict[str, str] = {}
+        char_counter = 0
+
+        def render_sequence(
+            target_canvas: Image.Image,
+            inlines: list,
+            seq: MeasuredSequence,
+            origin_x: int,
+            origin_baseline_y: int,
+            seq_scale: float,
+        ) -> None:
+            nonlocal char_counter
+            for node, m_node in zip(inlines, seq.items):
+                nx = origin_x + m_node.rel_x_px
+                ny = origin_baseline_y + m_node.rel_baseline_y_px
+                self._render_single_node(
+                    target_canvas, node, m_node, nx, ny, seq_scale,
+                    doc, tbl_rng, prev_variants, char_counter, apply_jitter, stats, render_sequence
+                )
+                char_counter += 1
+
+        # 1. Conteúdo manuscrito de cada célula (inclusive matemática embutida)
+        for cell in seg.cells:
+            if not cell.inlines:
+                continue
+            seq = self.metrics.measure_inlines(
+                list(cell.inlines),
+                scale,
+                doc.writing.letter_spacing_px,
+                doc.writing.word_spacing_px,
+                pauta_distance_px=scaled_pauta_d,
+            )
+            ox = int(round(cell.content_x_px * render_scale))
+            oy = int(round(cell.baseline_y_px * render_scale))
+            render_sequence(canvas, list(cell.inlines), seq, ox, oy, scale)
+
+        # 2. Grade e bordas manuscritas com imagens reais de risco de caneta
+        if not seg.row_tops_px or not seg.row_bottoms_px:
+            return
+        tx0 = int(round(seg.x_px * render_scale))
+        tx1 = int(round((seg.x_px + seg.width_px) * render_scale))
+        ty0 = int(round(seg.row_tops_px[0] * render_scale))
+        ty1 = int(round(seg.row_bottoms_px[-1] * render_scale))
+
+        # Linhas horizontais: borda superior + divisórias internas + borda inferior
+        h_ys: List[int] = []
+        if seg.show_outer_border:
+            h_ys.append(ty0)
+        if seg.show_grid:
+            for r_bot in seg.row_bottoms_px[:-1]:
+                h_ys.append(int(round(r_bot * render_scale)))
+        elif seg.row_bottoms_px:
+            # Ao menos separa cabeçalho se show_grid estiver desligado
+            h_ys.append(int(round(seg.row_bottoms_px[0] * render_scale)))
+        if seg.show_outer_border:
+            h_ys.append(ty1)
+
+        for idx, hy in enumerate(h_ys):
+            self._compose_handwritten_rule(
+                canvas, doc, tx0, hy, tx1, hy, render_scale,
+                variant_seed=seed + seg.block_index * 13 + idx * 5,
+            )
+
+        # Linhas verticais: bordas laterais + separadores de coluna
+        v_xs: List[int] = []
+        cur_x = seg.x_px
+        if seg.show_outer_border:
+            v_xs.append(int(round(cur_x * render_scale)))
+        for c_idx, cw in enumerate(seg.col_widths_px):
+            cur_x += cw
+            is_outer_right = (c_idx == len(seg.col_widths_px) - 1)
+            if (is_outer_right and seg.show_outer_border) or (not is_outer_right and seg.show_grid):
+                v_xs.append(int(round(cur_x * render_scale)))
+
+        for idx, vx in enumerate(v_xs):
+            self._compose_handwritten_rule(
+                canvas, doc, vx, ty0, vx, ty1, render_scale,
+                variant_seed=seed + seg.block_index * 29 + idx * 11,
+            )
 
     def compose_line_image(
         self,
@@ -208,16 +420,17 @@ class RasterComposer:
                 )
                 char_counter += 1
             elif elem.kind in ("fraction", "power", "root") and elem.node is not None:
+                elem_scale = scale * getattr(elem, "scale_factor", 1.0)
                 scaled_pauta_d = max(10, int(round(model.default_pauta_distance_px * render_scale)))
                 m_node = self.metrics.measure_node(
                     elem.node,
-                    scale,
+                    elem_scale,
                     doc.writing.letter_spacing_px,
                     doc.writing.word_spacing_px,
                     pauta_distance_px=scaled_pauta_d,
                 )
                 self._render_single_node(
-                    canvas, elem.node, m_node, ex, ey, scale,
+                    canvas, elem.node, m_node, ex, ey, elem_scale,
                     doc, line_rng, prev_variants, char_counter, apply_jitter, stats, render_sequence
                 )
                 char_counter += 1
