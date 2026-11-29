@@ -197,7 +197,7 @@ class EditorPanel(QWidget):
                 if idx == pos.node_index:
                     if isinstance(node, TextRun):
                         prefix += min(pos.char_offset, len(node.text))
-                    elif pos.sub_slot and hasattr(node, "slot_text"):
+                    elif pos.sub_slot and hasattr(node, "slot_text") and hasattr(node, pos.sub_slot):
                         prefix += min(pos.sub_offset, len(node.slot_text(pos.sub_slot)))
                     elif pos.char_offset >= 1:
                         prefix += len(ParagraphBlock(inlines=[node]).plain_text())

@@ -764,10 +764,12 @@ class MainWindow(QMainWindow):
         self.render_service.start_export(fmt, self.document, self.current_plan, target_path, page_numbers)
 
     def _on_export_progress(self, current: int, total: int, stage: str) -> None:
-        if self._export_progress_dlg:
-            self._export_progress_dlg.setMaximum(max(1, total))
-            self._export_progress_dlg.setValue(current)
-            self._export_progress_dlg.setLabelText(stage)
+        dlg = self._export_progress_dlg
+        if dlg is not None:
+            dlg.setMaximum(max(1, total))
+            dlg.setLabelText(stage)
+            if self._export_progress_dlg is dlg:
+                dlg.setValue(current)
 
     def _on_export_finished(self, result: ExportResult) -> None:
         self._is_saving_or_exporting = False
