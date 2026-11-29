@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes do **Pisho Studio** são documentadas neste arquivo, seguindo [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-11-29
+
+### Adicionado
+- Seleção e restauração da pasta da biblioteca Unicode (`Selecionar Pasta...` e `Restaurar Padrão`) diretamente em **Glifos / Biblioteca de Glifos Reais**, com validação de arquivos `U+*.png` e atualização imediata do preview.
+
+### Corrigido
+- Conexão contínua do vínculo superior das raízes (`√`, `∛`, `∜`) utilizando o glifo real `U+2500` e escala vertical em 3 fatias para raízes altas (como frações dentro de raízes).
+- Validação segura de caminhos externos no Registro (`HKCU\Software\PishoStudio\GlyphLibraryPath`), ignorando pastas sem glifos válidos.
+- Inicialização segura da página de biblioteca do instalador Inno Setup durante atualizações silenciosas.
+
 ## [1.0.0] - 2026-11-28
 
 ### Adicionado

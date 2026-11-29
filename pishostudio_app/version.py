@@ -13,7 +13,7 @@ import re
 from typing import Tuple
 
 APP_NAME = "Pisho Studio"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_ID = "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
 APP_PUBLISHER = "Pisho Studio"
 
